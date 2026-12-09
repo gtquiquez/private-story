@@ -40,7 +40,7 @@ export const LOOKS: Record<string, Look> = {
     daylight: 0,
     stars: 0.2,
     clouds: 0.35,
-    rain: 0.35,
+    rain: 0.55,
     mountains: 0.25,
     trees: 0.15,
     city: 0.2,

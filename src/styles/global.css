@@ -6,6 +6,7 @@
   background: #fff3df;
   color: #321727;
   --ink: #fff3df;
+  --surface: #fff3df;
   --paper: #321727;
   --muted: #633e4f;
   --accent: #a82254;
@@ -134,8 +135,8 @@ button:disabled { opacity: .65; cursor: wait; }
   position: sticky;
   top: 0;
   z-index: 4;
-  background: var(--ink);
-  box-shadow: .55rem 0 var(--ink), -.55rem 0 var(--ink);
+  background: var(--surface);
+  box-shadow: .55rem 0 var(--surface), -.55rem 0 var(--surface);
   border-bottom: 1px solid var(--hairline);
 }
 .chapter-nav ol {
@@ -166,11 +167,16 @@ button:disabled { opacity: .65; cursor: wait; }
   padding-block: clamp(2.75rem, 7vw, 7rem);
   border-bottom: 1px solid var(--hairline);
 }
-.chapter-copy { display: grid; align-content: center; gap: 1rem; min-width: 0; }
-.chapter .eyebrow { font-size: .68rem; letter-spacing: .17em; color: var(--chapter-accent); }
+.chapter-copy {
+  display: grid; align-content: center; gap: 1rem; min-width: 0;
+  overflow-x: clip;
+  color: var(--ink, #fff3df);
+}
+.chapter .eyebrow { font-size: .68rem; letter-spacing: .17em; color: var(--ink-soft, rgb(255 243 223 / .72)); }
 .chapter-text {
   max-width: 49ch;
-  color: var(--muted);
+  color: var(--ink-soft, rgb(255 243 223 / .72));
+  text-shadow: var(--ink-shadow, 0 1px 12px #0a040c99);
   line-height: 1.75;
   font-size: clamp(1rem, 2vw, 1.18rem);
   white-space: pre-wrap;
@@ -191,11 +197,35 @@ button:disabled { opacity: .65; cursor: wait; }
 .gallery { display: grid; gap: .45rem; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center; }
 .gallery .chapter-frame:first-child { grid-column: 1 / -1; }
 .letter { display: block; max-width: 43rem; margin-inline: auto; }
-.letter .chapter-copy { padding: clamp(1.3rem, 5vw, 3.5rem); border: 1px solid var(--hairline); background: #fbdce1; }
-.letter .chapter-text { color: var(--paper); font: clamp(1.15rem, 3vw, 1.5rem)/1.65 var(--serif); }
+.letter .chapter-text { font: clamp(1.15rem, 3vw, 1.5rem)/1.65 var(--serif); }
 .journey-end { display: grid; justify-items: center; gap: 1.4rem; padding-block: 1.8rem 3.5rem; }
 .closing-stage { width: min(100%, 34rem); min-height: 14rem; }
-.lock { max-width: 21rem; }
+.lock {
+  inline-size: auto;
+  max-width: 21rem;
+  min-height: 2.9rem;
+  margin-top: 0;
+  justify-content: center;
+  gap: .55rem;
+  padding: .65rem 1.5rem;
+  border: 2px solid #fff3df;
+  border-radius: 999px;
+  background: #fff3df;
+  color: #321727;
+  font-size: .95rem;
+  letter-spacing: .02em;
+  box-shadow: 0 .5rem 1.4rem -.6rem #0a040c99;
+  transition: background-color .25s ease, color .25s ease, transform .25s ease;
+}
+.lock:hover { background: #ffffff; color: #321727; transform: translateY(-1px); }
+.lock:active { transform: translateY(0); }
+.lock:focus-visible {
+  outline: 2px solid #fff3df;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 5px #321727, 0 .5rem 1.4rem -.6rem #0a040c99;
+}
+.lock span { transition: transform .22s ease-out; }
+.lock:hover span, .lock:focus-visible span { transform: translateX(.2rem); }
 .attachment { color: var(--accent); text-decoration: underline; overflow-wrap: anywhere; }
 
 @media (min-width: 49rem) {
@@ -224,7 +254,7 @@ button:disabled { opacity: .65; cursor: wait; }
 }
 .reference { color: var(--muted); font-size: .76rem; padding: .4rem .55rem; }
 .projection { border: .45rem solid #3a2b34; box-shadow: 0 0 1.8rem #cab3d31f; }
-.chapter-context { color: var(--chapter-accent); font-size: .84rem; }
+.chapter-context { color: var(--ink-soft, rgb(255 243 223 / .72)); font-size: .84rem; text-shadow: var(--ink-shadow, 0 1px 12px #0a040c99); }
 
 .chapter[data-chapter="glamping"] { --chapter-accent: #08665f; --chapter-wash: #9fd7c5; }
 .chapter[data-chapter="coincidencias"] { --chapter-accent: #97401d; --chapter-wash: #ffbf69; }
@@ -232,7 +262,7 @@ button:disabled { opacity: .65; cursor: wait; }
 .chapter[data-chapter="empire"] { --chapter-accent: #72286d; --chapter-wash: #ddacdf; }
 .chapter[data-chapter="atitlan"] { --chapter-accent: #185a76; --chapter-wash: #99cadb; }
 .chapter[data-chapter="antigua"] { --chapter-accent: #8e3918; --chapter-wash: #fbc882; }
-.chapter[data-active] .eyebrow { text-decoration: underline; text-underline-offset: .38em; }
+.chapter[data-active] .eyebrow { text-decoration: underline; text-underline-offset: .38em; text-decoration-color: var(--chapter-accent); }
 
 @media (prefers-reduced-motion: no-preference) {
   .gate-copy > h1, .gate-copy > .intro, .gate-copy > form {

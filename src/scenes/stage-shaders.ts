@@ -320,21 +320,23 @@ void main() {
     col += acc * uBokeh * (1.0 - 0.45 * uDaylight) * 0.55;
   }
 
-  // Rain: slanted streaks in columns, nearest layer.
+  // Rain: slanted streaks in columns, nearest layer. Each column drops one
+  // long, thin streak at a time; the slant comes from the shift with height.
   if (uRain > 0.01) {
     vec2 rp = p + parallax(1.0);
-    rp.x += rp.y * 0.12;
-    float colW = 0.011;
+    rp.x += rp.y * 0.14;
+    float colW = 0.009;
     float ci = floor(rp.x / colW);
     float ch = hash12(vec2(ci, 3.3));
     float lx = fract(rp.x / colW);
-    float wx = 1.0 - smoothstep(0.08, 0.22, abs(lx - 0.5));
+    float wx = 1.0 - smoothstep(0.06, 0.2, abs(lx - 0.5));
     float speed = 0.8 + 0.6 * ch;
-    float fy = fract(rp.y * 0.9 + t * speed + ch * 17.0);
-    float wy = smoothstep(0.78, 0.86, fy) * (1.0 - smoothstep(0.94, 0.99, fy));
+    float fy = fract(rp.y * 0.7 + t * speed + ch * 17.0);
+    float wy = smoothstep(0.66, 0.78, fy) * (1.0 - smoothstep(0.93, 0.99, fy));
     float on = step(ch, uRain * 0.85);
-    col = mix(col, RAIN_TINT * (0.6 + 0.4 * uDaylight) + uGlow * 0.1, wx * wy * on * 0.35);
-    col *= 1.0 - 0.06 * uRain;
+    float streak = wx * wy * on;
+    col = mix(col, RAIN_TINT * (0.6 + 0.4 * uDaylight) + uGlow * 0.1, streak * (0.3 + 0.12 * uRain));
+    col *= 1.0 - 0.05 * uRain;
   }
 
   // Luminous thread through the chapters, one light term over the scene.

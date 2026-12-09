@@ -94,18 +94,20 @@ function setupChapter(section: HTMLElement): () => void {
   }
   if (eyebrow) {
     intro.fromTo(eyebrow,
-      { opacity: 0, letterSpacing: '0.6em' },
+      { opacity: 0, letterSpacing: '0.7em' },
       { opacity: 1, letterSpacing: '0.24em', duration: 1.2, ease: 'power3.out' }, 0.34);
   }
   if (body.length) {
     intro.fromTo(body,
-      { opacity: 0, y: 18, filter: 'blur(8px)' },
-      { opacity: 1, y: 0, filter: 'blur(0px)', duration: 1.1, stagger: 0.12, ease: 'power2.out' }, 0.5);
+      { opacity: 0, y: 26, filter: 'blur(10px)' },
+      { opacity: 1, y: 0, filter: 'blur(0px)', duration: 1.25, stagger: 0.14, ease: 'power2.out' }, 0.5);
   }
   teardown.push(() => intro.kill());
 
-  // Título: el h2 se revela línea por línea dentro de una máscara. onSplit recrea la línea de tiempo si el ancho cambia.
+  // Título: el h2 se revela línea por línea dentro de una máscara, con el tracking que asienta y un barrido de luz.
+  // onSplit recrea la línea de tiempo si el ancho cambia; el barrido se vuelve a colocar porque el split lo reinicia.
   if (heading) {
+    const sweep = decor('film-sweep');
     const split = SplitText.create(heading, {
       type: 'lines',
       mask: 'lines',
@@ -113,10 +115,15 @@ function setupChapter(section: HTMLElement): () => void {
       autoSplit: true,
       onSplit(self) {
         title?.kill();
+        heading.append(sweep);
         title = gsap.timeline({ paused: true, delay: 0.3 })
           .fromTo(self.lines,
-            { yPercent: 112, skewY: 4 },
-            { yPercent: 0, skewY: 0, duration: 1.1, stagger: 0.14, ease: 'power4.out' });
+            { yPercent: 112, skewY: 4, letterSpacing: '0.09em' },
+            { yPercent: 0, skewY: 0, letterSpacing: '-0.035em', duration: 1.25, stagger: 0.14, ease: 'power4.out' })
+          .fromTo(sweep,
+            { xPercent: -120, opacity: 0 },
+            { xPercent: 120, opacity: 1, duration: 1.5, ease: 'power2.inOut' }, 0.55)
+          .to(sweep, { opacity: 0, duration: 0.35, ease: 'power1.out' }, 1.95);
         if (played) title.progress(1);
         return title;
       },
@@ -124,6 +131,7 @@ function setupChapter(section: HTMLElement): () => void {
     teardown.push(() => {
       title?.kill();
       split.revert();
+      sweep.remove();
     });
   }
 

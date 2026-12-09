@@ -1,3 +1,17 @@
+/**
+ * INK CONTRACT. mountStage writes three CSS custom properties on the `root`
+ * element it receives. They follow the scene's daylight (0 night .. 1 day),
+ * including the sky daylight offset, and are updated at most once per frame,
+ * only when the value changed.
+ *
+ *   --ink         text colour, hex. Night #f6e9d6 (cream) .. day #2a1a22 (plum ink).
+ *   --ink-soft    same hue at 72% alpha, for body text: rgba(r, g, b, 0.72).
+ *   --ink-shadow  text-shadow. Night 0 1px 18px rgba(0, 0, 0, 0.55) ..
+ *                 day 0 1px 14px rgba(255, 255, 255, 0.5), interpolated between.
+ *
+ * They are only set when WebGL mounts. dispose() removes them, so UI CSS
+ * should give them fallbacks: var(--ink, #f6e9d6).
+ */
 import { hexToRgb, lookAt, type Look } from './looks';
 import { stageFragmentShader, stageVertexShader } from './stage-shaders';
 
@@ -42,6 +56,11 @@ const VALUE_EASE = 3.5;
 const PARALLAX_EASE = 2.5;
 // The thread head glides towards the reader's chapter position.
 const HEAD_EASE = 4;
+// Ink endpoints for the text colour, night and day.
+const INK_NIGHT: Rgb = [0xf6, 0xe9, 0xd6];
+const INK_DAY: Rgb = [0x2a, 0x1a, 0x22];
+const INK_SOFT_ALPHA = 0.72;
+const INK_VARS = ['--ink', '--ink-soft', '--ink-shadow'] as const;
 
 interface Pipeline {
   program: WebGLProgram;
@@ -185,7 +204,35 @@ export function mountStage(root: HTMLElement, looks: readonly Look[]): Stage | u
   let lastDraw = 0;
   let rafId = 0;
   let staticRaf = 0;
+  let inkRaf = 0;
+  let lastInk = '';
   let disposed = false;
+
+  // Writes the ink variables once, when their value changed. Runs at most once per frame.
+  function writeInk() {
+    inkRaf = 0;
+    if (disposed) return;
+    const d = clamp01(lookAt(progress, looks).daylight + daylightOffset);
+    const [r, g, b] = mixRgb(INK_NIGHT, INK_DAY, d).map((c) => Math.round(c));
+    const ink = `#${[r, g, b].map((c) => (c ?? 0).toString(16).padStart(2, '0')).join('')}`;
+    const soft = `rgba(${r}, ${g}, ${b}, ${INK_SOFT_ALPHA})`;
+    const shade = mixRgb([0, 0, 0], [255, 255, 255], d).map((c) => Math.round(c));
+    const alpha = (0.55 + (0.5 - 0.55) * d).toFixed(2);
+    const blur = (18 + (14 - 18) * d).toFixed(1);
+    const shadow = `0 1px ${blur}px rgba(${shade.join(', ')}, ${alpha})`;
+    const key = `${ink}|${soft}|${shadow}`;
+    if (key === lastInk) return;
+    lastInk = key;
+    const style = root.style;
+    style.setProperty('--ink', ink);
+    style.setProperty('--ink-soft', soft);
+    style.setProperty('--ink-shadow', shadow);
+  }
+
+  function scheduleInk() {
+    if (disposed || inkRaf !== 0) return;
+    inkRaf = requestAnimationFrame(writeInk);
+  }
 
   function animating(): boolean {
     return !disposed && !reduced.matches && !document.hidden;
@@ -307,8 +354,11 @@ export function mountStage(root: HTMLElement, looks: readonly Look[]): Stage | u
     disposed = true;
     if (rafId !== 0) cancelAnimationFrame(rafId);
     if (staticRaf !== 0) cancelAnimationFrame(staticRaf);
+    if (inkRaf !== 0) cancelAnimationFrame(inkRaf);
     rafId = 0;
     staticRaf = 0;
+    inkRaf = 0;
+    for (const name of INK_VARS) root.style.removeProperty(name);
     window.removeEventListener('resize', resize);
     document.removeEventListener('visibilitychange', sync);
     reduced.removeEventListener('change', sync);
@@ -324,6 +374,7 @@ export function mountStage(root: HTMLElement, looks: readonly Look[]): Stage | u
   // First frame before the canvas is visible, so there is no empty flash.
   resize();
   draw();
+  writeInk();
 
   canvas.setAttribute('aria-hidden', 'true');
   Object.assign(canvas.style, {
@@ -348,10 +399,12 @@ export function mountStage(root: HTMLElement, looks: readonly Look[]): Stage | u
     setProgress(value) {
       progress = value;
       requestStatic();
+      scheduleInk();
     },
     setDaylight(offsetValue) {
       daylightOffset = clampUnit(offsetValue);
       requestStatic();
+      scheduleInk();
     },
     setForest(on) {
       forest = on;

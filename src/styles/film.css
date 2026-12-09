@@ -4,7 +4,19 @@
 .chapter.film-chapter { position: relative; }
 
 .chapter.film-chapter .eyebrow { letter-spacing: .24em; }
-.chapter.film-chapter h2 { letter-spacing: -.035em; }
+.chapter.film-chapter h2 { position: relative; letter-spacing: -.035em; }
+
+/* Barrido de luz sobre el título: una franja suave que cruza las líneas una vez al entrar. */
+.chapter h2 > .film-sweep {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(104deg, transparent 38%, #fff6dcb3 50%, transparent 62%);
+  mix-blend-mode: soft-light;
+  opacity: 0;
+  transform: translateX(-120%);
+}
 .chapter.film-chapter .chapter-context {
   font-family: var(--serif);
   font-style: italic;
@@ -91,9 +103,17 @@ html.motion-ready .chapter-media { background: var(--chapter-wash, #f8ccd7); }
   stroke-linecap: square;
   stroke-dasharray: 100 100;
 }
+.film-frame .frame-inner { overflow: hidden; }
+@media (prefers-reduced-motion: reduce) {
+  .chapter h2 > .film-sweep { display: none; }
+}
 
 /* Máscara de líneas del título: deja aire para descendentes en móvil. */
 .chapter h2 > div {
-  padding-block: .14em;
-  margin-block: -.14em;
+  padding-block: .24em;
+  margin-block: -.24em;
 }
+
+/* Títulos en móvil: más alto de línea para que los descendentes no se recorten en la máscara. */
+.chapter h2 { line-height: 1.14; }
+.chapter h2 > div { padding-block: .3em; margin-block: -.3em; }

@@ -1,6 +1,5 @@
 import manifest from '../../config/assets.json';
 import type { Chapter } from './chapters';
-import { mountSkyControls, type SkyEvent } from '../animations/sky';
 import { mountFilm } from '../animations/film';
 import { LOOKS, type Look } from '../scenes/looks';
 import { mountStage, type Stage } from '../scenes/stage';
@@ -183,12 +182,7 @@ export function renderJourney(container: HTMLElement, chapters: Chapter[], perio
     if (motion.matches) activeAnimation?.();
   }
   motion.addEventListener('change', stopMotion);
-  const sky = mountSkyControls(container);
-  const unsubscribe = sky.subscribe((event: SkyEvent) => {
-    if (event.type === 'daylight') stage?.setDaylight(event.value);
-    else stage?.setForest(event.on);
-  });
-  container.replaceChildren(sky.controls, nav, ...sections);
+  container.replaceChildren(nav, ...sections);
   const film = mountFilm(container, sections);
   stage = mountStage(container, looks);
   window.addEventListener('pointermove', onPointer, { passive: true });
@@ -210,12 +204,10 @@ export function renderJourney(container: HTMLElement, chapters: Chapter[], perio
       window.removeEventListener('scroll', schedule);
       window.removeEventListener('resize', schedule);
       imageObserver.disconnect();
-      unsubscribe();
       window.removeEventListener('pointermove', onPointer);
       stage?.dispose();
       stage = undefined;
       film.dispose();
-      sky.dispose();
       for (const url of urls) URL.revokeObjectURL(url);
       urls.clear();
       pending.clear();

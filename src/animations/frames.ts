@@ -32,11 +32,16 @@ export function frameMotion(figure: HTMLElement, section: HTMLElement): () => vo
   svg.append(path);
   figure.append(svg);
 
+  // Entrada en tres tiempos: la fotografía se descubre desde abajo con un corte limpio, asienta su escala
+  // y los cuatro corchetes se dibujan y se cierran hacia dentro desde un poco más grandes.
   const reveal = gsap.timeline({ paused: true })
     .fromTo(inner,
-      { clipPath: 'inset(0% 0% 100% 0%)', scale: 1.08 },
-      { clipPath: 'inset(0% 0% 0% 0%)', scale: 1, duration: 1.3, ease: 'power3.inOut' }, 0)
-    .fromTo(path, { strokeDashoffset: 100 }, { strokeDashoffset: 0, duration: 1.1, ease: 'power2.out' }, 0.55);
+      { clipPath: 'inset(100% 0% 0% 0%)', scale: 1.16 },
+      { clipPath: 'inset(0% 0% 0% 0%)', scale: 1, duration: 1.6, ease: 'expo.inOut' }, 0)
+    .fromTo(svg,
+      { scale: 1.12, opacity: 0 },
+      { scale: 1, opacity: 1, duration: 1, ease: 'power3.out' }, 0.45)
+    .fromTo(path, { strokeDashoffset: 100 }, { strokeDashoffset: 0, duration: 1.1, ease: 'power2.out' }, 0.5);
 
   let played = false;
   const enter = () => {
@@ -68,6 +73,7 @@ export function frameMotion(figure: HTMLElement, section: HTMLElement): () => vo
     for (const undo of teardown) undo();
     gsap.set(figure, { clearProps: 'transform' });
     gsap.set(inner, { clearProps: 'clipPath,transform' });
+    gsap.set(svg, { clearProps: 'transform,opacity' });
     figure.classList.remove('film-frame');
     figure.append(...inner.childNodes);
     inner.remove();
