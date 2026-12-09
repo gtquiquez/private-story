@@ -155,3 +155,10 @@ html.motion-ready .chapter-media { background: rgb(14 9 18 / .42); }
 .carousel-dot[aria-current] { background: #fff3df; color: #321727; }
 .carousel-step:focus-visible,
 .carousel-dot:focus-visible { outline: 2px solid #fff3df; outline-offset: 3px; }
+
+/* Títulos de capítulo: tamaño contenido para que las líneas no se monten ni se corten en columnas estrechas. */
+.chapter h2 { font-size: clamp(1.9rem, 3.4vw, 3.3rem); letter-spacing: -.03em; line-height: 1.12; }
+.letter h2 { font-size: clamp(1.7rem, 3vw, 2.5rem); line-height: 1.18; }
+.chapter h2 > div { padding-block: .18em; margin-block: -.18em; }
+.chapter-copy { display: grid; gap: .5rem; }
+.chapter-copy .eyebrow { margin-bottom: 0; }
