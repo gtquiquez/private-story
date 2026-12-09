@@ -1,4 +1,7 @@
 import { decryptStory } from '../security/crypto';
+import { mountScene } from '../scenes/mount';
+import { readChapters } from './chapters';
+import { renderJourney } from './journey';
 
 export function setupAccess(panel: HTMLElement) {
   const form = panel.querySelector<HTMLFormElement>('form')!;
@@ -6,31 +9,69 @@ export function setupAccess(panel: HTMLElement) {
   const unlock = form.querySelector<HTMLButtonElement>('button')!;
   const error = panel.querySelector<HTMLElement>('#unlock-error')!;
   const gate = panel.querySelector<HTMLElement>('[data-gate]')!;
+  const box = gate.querySelector<HTMLElement>('[data-box]')!;
+  const atmosphere = gate.querySelector<HTMLElement>('[data-atmosphere]')!;
+  const visual = gate.querySelector<HTMLElement>('[data-testid="scene"]')!;
   const story = panel.querySelector<HTMLElement>('[data-testid="story"]')!;
-  const title = panel.querySelector<HTMLElement>('[data-story-title]')!;
-  const body = panel.querySelector<HTMLElement>('[data-story-text]')!;
-  const assets = panel.querySelector<HTMLElement>('[data-story-assets]')!;
-  const urls: string[] = [];
+  const ending = story.querySelector<HTMLElement>('[data-box]')!;
+  const content = panel.querySelector<HTMLElement>('[data-journey]')!;
+  const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const expires = panel.dataset.expires ? Date.parse(panel.dataset.expires) : Infinity;
   let attempt: AbortController | undefined;
-  let cancelAnimation: (() => void) | undefined;
+  let journey: ReturnType<typeof renderJourney> | undefined;
+  let stopClosing: (() => void) | undefined;
+  let stopScene: (() => void) | undefined;
+
+  function startScene() {
+    if (stopScene) return;
+    visual.dataset.webgl = 'fallback';
+    const observer = new MutationObserver(() => {
+      visual.dataset.webgl = atmosphere.dataset.webgl ?? 'fallback';
+    });
+    observer.observe(atmosphere, { attributes: true, attributeFilter: ['data-webgl'] });
+    const dispose = mountScene(atmosphere);
+    stopScene = () => {
+      dispose();
+      observer.disconnect();
+      visual.dataset.webgl = 'fallback';
+      stopScene = undefined;
+    };
+  }
 
   function clear() {
     attempt?.abort();
-    cancelAnimation?.();
+    stopClosing?.();
+    stopClosing = undefined;
+    journey?.dispose();
+    journey = undefined;
+    box.dataset.box = 'closed';
     story.hidden = true;
     gate.hidden = false;
-    title.textContent = '';
-    body.textContent = '';
-    assets.replaceChildren();
-    for (const url of urls.splice(0)) URL.revokeObjectURL(url);
   }
 
   function showExpired() {
     clear();
+    stopScene?.();
     form.hidden = true;
     const intro = gate.querySelector<HTMLElement>('.intro');
     if (intro) intro.textContent = 'Este archivo ya no está disponible.';
+  }
+
+  function prepareClosing() {
+    ending.dataset.box = 'open';
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry?.isIntersecting) return;
+      observer.disconnect();
+      if (motion.matches) {
+        ending.dataset.box = 'closed';
+      } else {
+        void import('../animations/cinema').then(({ closeMemoryBox }) => {
+          if (!story.hidden) void closeMemoryBox(ending);
+        }).catch(() => { ending.dataset.box = 'closed'; });
+      }
+    }, { threshold: 0.6 });
+    observer.observe(ending);
+    stopClosing = () => observer.disconnect();
   }
 
   form.addEventListener('submit', async (event) => {
@@ -45,44 +86,34 @@ export function setupAccess(panel: HTMLElement) {
     password.removeAttribute('aria-invalid');
     const phrase = password.value;
     password.value = '';
+
     try {
-      const response = await fetch(form.dataset.payload, { signal: request.signal });
+      const response = await fetch(form.dataset.payload, { signal: request.signal, cache: 'no-store' });
       if (!response.ok) throw new Error('Payload unavailable');
-      const { title: heading, text, assets: attachments } = await decryptStory(await response.json(), phrase);
+      const { chapters, period } = readChapters(await decryptStory(await response.json(), phrase));
       if (request.signal.aborted) return;
       if (Date.now() >= expires) return showExpired();
-      title.textContent = heading;
-      body.textContent = text;
-      for (const asset of attachments) {
-        const raster = /^image\/(png|jpeg|webp|gif|avif)$/.test(asset.mime);
-        const type = raster ? asset.mime : 'application/octet-stream';
-        const url = URL.createObjectURL(new Blob([asset.bytes], { type }));
-        urls.push(url);
-        if (raster) {
-          const image = document.createElement('img');
-          image.src = url;
-          image.alt = asset.name;
-          image.decoding = 'async';
-          assets.append(image);
-        } else {
-          const link = document.createElement('a');
-          link.href = url;
-          link.download = asset.name;
-          link.textContent = asset.name;
-          assets.append(link);
+
+      if (!motion.matches) {
+        try {
+          const { openMemoryBox } = await import('../animations/cinema');
+          if (!request.signal.aborted) await openMemoryBox(box);
+        } catch {
+          box.dataset.box = 'open';
         }
       }
+      if (request.signal.aborted) return;
+      if (Date.now() >= expires) return showExpired();
+      stopScene?.();
+      journey = renderJourney(content, chapters, period);
       gate.hidden = true;
       story.hidden = false;
-      title.focus();
-      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        void import('../animations/reveal').then(({ animateReveal }) => {
-          if (!story.hidden) cancelAnimation = animateReveal(story);
-        }).catch(() => {});
-      }
+      journey.focusStart();
+      prepareClosing();
     } catch {
       if (request.signal.aborted) return;
       clear();
+      startScene();
       password.setAttribute('aria-invalid', 'true');
       error.textContent = 'No se pudo desbloquear el archivo. Verifica tu clave e inténtalo de nuevo.';
       password.focus();
@@ -96,17 +127,22 @@ export function setupAccess(panel: HTMLElement) {
   unlock.disabled = false;
   panel.querySelector('[data-lock]')?.addEventListener('click', () => {
     clear();
+    startScene();
     password.focus();
   });
   window.addEventListener('pagehide', () => {
     password.value = '';
     clear();
+    stopScene?.();
   });
+  window.addEventListener('pageshow', () => {
+    if (Date.now() < expires && story.hidden) startScene();
+  });
+  if (Date.now() < expires) startScene();
   if (Number.isFinite(expires)) {
     const check = () => {
       if (Date.now() >= expires) showExpired();
     };
-    check();
     function schedule() {
       const remaining = expires - Date.now();
       if (remaining <= 0) return check();

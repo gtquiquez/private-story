@@ -26,3 +26,12 @@ npm run test:e2e
 ```
 
 [Alojamiento y caducidad](DEPLOYMENT.md) · [Cifrado y autoría](SECURITY.md) · [Arquitectura](ARCHITECTURE.md) · [Rendimiento](PERFORMANCE.md) · [Resultados de QA](QA-REPORT.md) · [MCP](MCP.md) · [Roles](AGENTS.md)
+
+## Fase 2
+
+La demostración abre con una caja de recuerdos y recorre siete capítulos y un epílogo mediante desplazamiento natural o el índice. Incluye arte abstracto y escenas ficticias para revisar el ritmo narrativo, la legibilidad y la navegación. La revisión de los originales y del guion cifrado se realiza en local.
+
+- [Importar originales y revisar el sobre privado](docs/IMPORT.md)
+- [Resultados de QA de la Fase 2](QA-PHASE-2.md)
+
+La publicación de la historia permanece sin autorización. Para la revisión preliminar basta con el flujo de inicio local y la clave pública de demostración.

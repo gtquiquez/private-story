@@ -47,6 +47,14 @@ describe('artefacto de publicación', () => {
     await expect(checkArtifact(directory, null)).rejects.toThrow(/sin cifrar/)
   })
 
+  it('rechaza propiedades duplicadas que oculten texto en el JSON', async () => {
+    const hidden = '{"ciphertext":"frase ficticia",' + JSON.stringify(envelope).slice(1)
+    await writeFile(join(directory, 'payload.json'), hidden)
+    await expect(checkArtifact(directory, envelope)).rejects.toThrow(
+      /^El artefacto contiene un sobre cifrado inválido$/,
+    )
+  })
+
   it('rechaza un contenido cifrado distinto del seleccionado', async () => {
     await writeFile(join(directory, 'payload.json'), JSON.stringify({
       ...envelope,

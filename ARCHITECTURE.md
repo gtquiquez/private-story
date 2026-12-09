@@ -19,3 +19,10 @@
 6. **Separación de responsabilidades.** Implementación paralela de seguridad, infraestructura, escena y QA. La integración, la interfaz y las operaciones del repositorio se centralizaron.
 
 El proyecto carece de backend y almacenamiento de sesión. El modelo de amenazas y los límites de retirada se detallan en [Seguridad](SECURITY.md) y [Despliegue](DEPLOYMENT.md).
+
+## Recorrido y autoría de la Fase 2
+
+- El sobre sigue siendo AES-GCM en versión 1. El campo autenticado `Story.text` admite un documento interno en versión 2 con ocho capítulos en orden, sus textos, contexto y referencias a medios. La capa de navegación conserva la lectura de sobres de un solo capítulo de la primera fase.
+- El HTML público contiene la portada y la puerta de acceso. Al desbloquear, se insertan los capítulos como texto, se montan las imágenes cercanas al viewport y se revocan sus URLs al bloquear, expirar o abandonar la página.
+- Un solo renderer WebGL ambiental se monta en la portada. Al abrir el recorrido se libera y se usan ilustraciones locales, fotos y transiciones cortas por capítulo. El índice sigue la posición de lectura y el gesto de scroll mantiene el comportamiento nativo.
+- La autoría local inspecciona y verifica los originales, crea derivados sin metadatos y cifra en memoria. Separa el manifiesto público de estados iniciales del informe privado con nombres y hashes. La revisión privada usa el endpoint de desarrollo en loopback y un sobre externo.

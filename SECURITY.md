@@ -21,3 +21,7 @@ Usa una contraseña larga generada aleatoriamente y comunícala por un canal sep
 - La caducidad retira el sobre del despliegue activo. Cachés, historial de Git, artefactos anteriores y copias de terceros pueden seguir conservándolo.
 - El cifrado presupone que el código publicado, el navegador y el equipo del visitante son confiables. Una versión maliciosa de la aplicación puede capturar una contraseña ingresada.
 - El sitio carece de analytics, tracking, fingerprinting y telemetría de visitas propios. El proveedor de alojamiento procesa solicitudes como parte de su servicio.
+
+## Importación de la experiencia
+
+El importador de fase 2 usa el sobre autenticado de la versión 1. Lee la especificación y las imágenes de rutas locales externas al repositorio. Comprueba el tipo, las dimensiones y los hashes documentados en un manifiesto local. Los derivados se generan en memoria con orientación aplicada y metadatos retirados. El paquete autenticado protege la narrativa, la carta y las imágenes optimizadas. El proceso genera una clave de 256 bits de entropía y la escribe en un archivo separado con modo `0600`. El manifiesto privado contiene nombres y huellas de originales y permanece en el equipo de autoría. [Procedimiento de importación](docs/IMPORT.md)

@@ -13,7 +13,7 @@ Los trabajos de CI y de build tienen lectura de contenido. El trabajo de desplie
 
 ## Autorizar una publicación
 
-1. Generar `src/content/story.enc.json` localmente según [SECURITY.md](SECURITY.md). Revisar que el cambio al repositorio incluya únicamente el sobre cifrado y la configuración de publicación.
+1. Generar `src/content/story.enc.json` localmente según [el flujo de importación local](docs/IMPORT.md). Revisar que el cambio al repositorio incluya únicamente el sobre cifrado y la configuración de publicación.
 2. El propietario registra el inicio autorizado en `config/publication.json` como `authorizedAt`, en UTC, por ejemplo `2026-12-09T18:00:00Z`. `durationDays` fija el plazo de 14 días en esta fase. Aprobar los cambios de esa configuración mediante revisión de `main`.
 3. Publicar desde `main` al inicio autorizado o después. Si un build corre antes de ese instante, publicar manualmente desde `main` al llegar la hora. La cuenta comienza en el instante registrado aunque Pages complete el despliegue después.
 4. Revisar la ejecución y probar la URL de Pages en HTTPS. Durante la ventana activa, `payload.json` debe servir solo el sobre autenticado y la interfaz debe solicitar la contraseña antes de mostrar el contenido.
@@ -31,6 +31,14 @@ node scripts/publication.mjs
 PUBLICATION_MODE=pages npm run build
 PUBLICATION_MODE=pages node scripts/check-artifact.mjs
 ```
+
+Antes de autorizar contenido privado, ejecutar una auditoría local del artefacto de Pages con la especificación original. Usar una variable que apunte a la copia privada fuera del repositorio.
+
+```sh
+PUBLICATION_MODE=pages node scripts/check-artifact.mjs --private-spec "$PRIVATE_SPEC_PATH"
+```
+
+La auditoría busca coincidencias de texto del guion, capítulos y carta, nombres de archivos originales, imágenes incrustadas y firmas comunes de metadatos. Comprueba recursos y rutas del artefacto sin registrar los valores buscados. Es una comprobación adicional basada en coincidencias y requiere la revisión del contenido que se va a publicar.
 
 Para probar un despliegue vencido, usar una copia de trabajo con una fecha UTC de hace más de 14 días, ejecutar los comandos anteriores y comprobar que el artefacto tenga `index.html` y carezca de `payload.json`. Los builds locales sin `PUBLICATION_MODE=pages` usan únicamente el sobre ficticio.
 

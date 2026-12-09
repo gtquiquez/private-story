@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "assets": [
+    { "id": "cafe-01", "chapter": "cafe", "role": "reference", "type": "image/png", "expectedName": null, "status": "missing", "width": null, "height": null, "sha256": null },
+    { "id": "cafe-02", "chapter": "cafe", "role": "reference", "type": "image/png", "expectedName": null, "status": "missing", "width": null, "height": null, "sha256": null },
+    { "id": "glamping-01", "chapter": "glamping", "role": "reference", "type": "image/jpeg", "expectedName": null, "status": "missing", "width": null, "height": null, "sha256": null },
+    { "id": "glamping-02", "chapter": "glamping", "role": "memory", "type": "image/jpeg", "expectedName": null, "status": "missing", "width": null, "height": null, "sha256": null },
+    { "id": "coincidencias-01", "chapter": "coincidencias", "role": "memory", "type": "image/jpeg", "expectedName": null, "status": "missing", "width": null, "height": null, "sha256": null },
+    { "id": "sanmartin-01", "chapter": "sanmartin", "role": "memory", "type": "image/jpeg", "expectedName": null, "status": "missing", "width": null, "height": null, "sha256": null },
+    { "id": "empire-01", "chapter": "empire", "role": "memory", "type": "image/jpeg", "expectedName": null, "status": "missing", "width": null, "height": null, "sha256": null },
+    { "id": "atitlan-01", "chapter": "atitlan", "role": "memory", "type": "image/jpeg", "expectedName": null, "status": "missing", "width": null, "height": null, "sha256": null },
+    { "id": "atitlan-02", "chapter": "atitlan", "role": "memory", "type": "image/jpeg", "expectedName": null, "status": "missing", "width": null, "height": null, "sha256": null },
+    { "id": "atitlan-03", "chapter": "atitlan", "role": "memory", "type": "image/jpeg", "expectedName": null, "status": "missing", "width": null, "height": null, "sha256": null },
+    { "id": "atitlan-04", "chapter": "atitlan", "role": "memory", "type": "image/jpeg", "expectedName": null, "status": "missing", "width": null, "height": null, "sha256": null },
+    { "id": "antigua-01", "chapter": "antigua", "role": "memory", "type": "image/jpeg", "expectedName": null, "status": "missing", "width": null, "height": null, "sha256": null },
+    { "id": "antigua-02", "chapter": "antigua", "role": "memory", "type": "image/jpeg", "expectedName": null, "status": "missing", "width": null, "height": null, "sha256": null }
+  ]
+}
