@@ -1,0 +1,36 @@
+---
+interface Props {
+  expiresAt: string | null;
+}
+const { expiresAt } = Astro.props;
+---
+<div class="access" data-access data-expires={expiresAt ?? ''}>
+  <section data-gate>
+    <p class="eyebrow"><span></span> ARCHIVO PRIVADO</p>
+    <h1>Private<br /><em>Story.</em></h1>
+    <p class="intro">Una experiencia privada. Introduce tu clave de acceso para continuar.</p>
+    <form data-unlock data-payload={`${import.meta.env.BASE_URL.replace(/\/$/, '')}/payload.json`}>
+      <label for="password">Clave de acceso</label>
+      <div class="input-wrap">
+        <input id="password" data-testid="password" type="password"
+          required maxlength="1024" autocomplete="current-password" autocapitalize="none" spellcheck="false"
+          placeholder="Introduce tu clave" aria-describedby="unlock-error" />
+      </div>
+      <button data-testid="unlock" type="submit" disabled>Desbloquear <span aria-hidden="true">↗</span></button>
+      <p id="unlock-error" data-testid="unlock-error" role="status" aria-live="polite"></p>
+    </form>
+    <noscript><p class="intro">Activa JavaScript para descifrar el archivo en este navegador.</p></noscript>
+  </section>
+  <section data-testid="story" class="story" hidden>
+    <p class="eyebrow"><span></span> ARCHIVO DESBLOQUEADO</p>
+    <h2 tabindex="-1" data-story-title></h2>
+    <p data-story-text></p>
+    <div class="assets" data-story-assets></div>
+    <button type="button" data-lock>Volver a bloquear <span aria-hidden="true">↗</span></button>
+  </section>
+</div>
+<script>
+  import { setupAccess } from '../navigation/access';
+  const panel = document.querySelector<HTMLElement>('[data-access]');
+  if (panel) setupAccess(panel);
+</script>
