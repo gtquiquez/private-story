@@ -68,3 +68,32 @@
 @media (prefers-reduced-motion: reduce) {
   .film-letterbox, .film-fade, .chapter-media > .film-leak, .chapter-media > .film-spot { display: none; }
 }
+
+/* Marcos de capítulo (src/animations/frames.ts). Solo existen cuando JS monta el movimiento. */
+html.motion-ready .chapter-media { background: var(--chapter-wash, #f8ccd7); }
+.chapter-frame.film-frame { position: relative; }
+.film-frame .frame-inner { display: block; position: relative; }
+.film-frame .frame-brackets {
+  position: absolute;
+  inset: .6rem;
+  width: calc(100% - 1.2rem);
+  height: calc(100% - 1.2rem);
+  z-index: 2;
+  overflow: visible;
+  pointer-events: none;
+  fill: none;
+  stroke: var(--chapter-accent, #08665f);
+  stroke-width: 1.6;
+  filter: drop-shadow(0 0 2px #0000005c);
+}
+.film-frame .frame-brackets path {
+  vector-effect: non-scaling-stroke;
+  stroke-linecap: square;
+  stroke-dasharray: 100 100;
+}
+
+/* Máscara de líneas del título: deja aire para descendentes en móvil. */
+.chapter h2 > div {
+  padding-block: .14em;
+  margin-block: -.14em;
+}

@@ -1,6 +1,9 @@
+import { threadGlsl } from './thread-shaders';
+
 // GLSL ES 3.00 sources for the cinematic sky stage. One full-screen triangle,
 // one fragment pass that composes every parallax layer back to front.
 // Layer depth: 0 is the farthest, 1 the nearest. Far layers move less.
+
 
 export const stageVertexShader = /* glsl */ `#version 300 es
 in vec2 aPosition;
@@ -114,6 +117,8 @@ vec3 drawClouds(vec3 base, vec2 p, float depth, float strength, float mask) {
   float a = density * strength * mask * (0.6 + 0.4 * uDaylight);
   return mix(base, cloud, clamp(a, 0.0, 1.0));
 }
+
+${threadGlsl}
 
 void main() {
   vec2 frag = gl_FragCoord.xy;
@@ -331,6 +336,9 @@ void main() {
     col = mix(col, RAIN_TINT * (0.6 + 0.4 * uDaylight) + uGlow * 0.1, wx * wy * on * 0.35);
     col *= 1.0 - 0.06 * uRain;
   }
+
+  // Luminous thread through the chapters, one light term over the scene.
+  col += threadLight(p, aspect, t, uDaylight);
 
   // Film grain and a subtle vignette.
   float g = hash12(frag + fract(t * 7.0) * vec2(173.1, 91.7));

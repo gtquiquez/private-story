@@ -23,7 +23,7 @@ const UNIFORMS = [
   'uResolution', 'uTime', 'uScroll', 'uPointer',
   'uTop', 'uBottom', 'uGlow', 'uAccent',
   'uDaylight', 'uStars', 'uClouds', 'uRain', 'uMountains', 'uTrees',
-  'uCity', 'uBokeh', 'uLake', 'uNeon', 'uMist',
+  'uCity', 'uBokeh', 'uLake', 'uNeon', 'uMist', 'uHead', 'uChapters', 'uMotion',
 ] as const;
 type UniformName = (typeof UNIFORMS)[number];
 
@@ -40,6 +40,8 @@ const MOBILE_FPS = 30;
 // Exponential ease rates, per second. Values and colours follow the target smoothly.
 const VALUE_EASE = 3.5;
 const PARALLAX_EASE = 2.5;
+// The thread head glides towards the reader's chapter position.
+const HEAD_EASE = 4;
 
 interface Pipeline {
   program: WebGLProgram;
@@ -171,6 +173,9 @@ export function mountStage(root: HTMLElement, looks: readonly Look[]): Stage | u
   // Targets, set by the public API.
   let progress = 0;
   let daylightOffset = 0;
+  // The thread head, eased from progress. Under reduced motion it rests at progress.
+  let head = 0;
+  const chapterCount = looks.length;
   let forest = false;
   const target = { x: 0, y: 0, scroll: 0 };
   // Smoothed parallax offsets actually sent to the shader.
@@ -217,6 +222,7 @@ export function mountStage(root: HTMLElement, looks: readonly Look[]): Stage | u
     const k = still ? 1 : 1 - Math.exp(-dt * VALUE_EASE);
     for (const key of COLOR_KEYS) current.colors[key] = mixRgb(current.colors[key], next.colors[key], k);
     for (const key of VALUE_KEYS) current.values[key] += (next.values[key] - current.values[key]) * k;
+    head = still ? progress : head + (progress - head) * (1 - Math.exp(-dt * HEAD_EASE));
     const kp = still ? 1 : 1 - Math.exp(-dt * PARALLAX_EASE);
     offset.x = still ? 0 : offset.x + (target.x - offset.x) * kp;
     offset.y = still ? 0 : offset.y + (target.y - offset.y) * kp;
@@ -247,6 +253,9 @@ export function mountStage(root: HTMLElement, looks: readonly Look[]): Stage | u
     gl.uniform1f(u.uLake, v.lake);
     gl.uniform1f(u.uNeon, v.neon);
     gl.uniform1f(u.uMist, v.mist);
+    gl.uniform1f(u.uHead, head);
+    gl.uniform1f(u.uChapters, chapterCount);
+    gl.uniform1f(u.uMotion, reduced.matches ? 0 : 1);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
 

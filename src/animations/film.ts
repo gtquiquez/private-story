@@ -1,6 +1,7 @@
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
+import { frameMotion } from './frames';
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
 
@@ -65,11 +66,12 @@ function setupChapter(section: HTMLElement): () => void {
   const heading = section.querySelector<HTMLElement>('h2');
   const media = section.querySelector<HTMLElement>('.chapter-media');
   const copy = section.querySelector<HTMLElement>('.chapter-copy');
-  const lines = [
-    section.querySelector<HTMLElement>('.eyebrow'),
+  const eyebrow = section.querySelector<HTMLElement>('.eyebrow');
+  const body = [
     section.querySelector<HTMLElement>('.chapter-context'),
     section.querySelector<HTMLElement>('.chapter-text'),
   ].filter((node): node is HTMLElement => node !== null);
+  const lines = [eyebrow, ...body].filter((node): node is HTMLElement => node !== null);
 
   const bars = [decor('film-letterbox film-letterbox--top'), decor('film-letterbox film-letterbox--bottom')];
   const fade = decor('film-fade');
@@ -81,28 +83,40 @@ function setupChapter(section: HTMLElement): () => void {
   section.append(...bars, fade);
   if (media && leak) media.append(leak);
 
-  // Entrada: las barras se abren, un velo tenue se disuelve, el panel sube y sus líneas aparecen en escalera.
-  // Los estados iniciales se fijan al crear la línea de tiempo; si no hay GSAP (reduced motion), nada se oculta.
+  // Entrada: las barras se abren, un velo tenue se disuelve, el panel sube, la etiqueta asienta su tracking
+  // y el texto pasa de borroso a nítido en escalera. Los estados iniciales se fijan al crear la línea de tiempo;
+  // con reduced motion no existe nada de esto y el contenido queda visible.
   const intro = gsap.timeline({ paused: true })
     .fromTo(bars, { height: '16%' }, { height: '0%', duration: 1.2, ease: 'power3.inOut' }, 0)
     .fromTo(fade, { opacity: 0.55 }, { opacity: 0, duration: 0.9, ease: 'power2.out' }, 0);
   if (copy) {
     intro.fromTo(copy, { opacity: 0, y: 28 }, { opacity: 1, y: 0, duration: 1, ease: 'power3.out' }, 0.18);
   }
-  if (lines.length) {
-    intro.from(lines, { opacity: 0, y: 12, duration: 0.7, stagger: 0.09, ease: 'power2.out' }, 0.42);
+  if (eyebrow) {
+    intro.fromTo(eyebrow,
+      { opacity: 0, letterSpacing: '0.6em' },
+      { opacity: 1, letterSpacing: '0.24em', duration: 1.2, ease: 'power3.out' }, 0.34);
+  }
+  if (body.length) {
+    intro.fromTo(body,
+      { opacity: 0, y: 18, filter: 'blur(8px)' },
+      { opacity: 1, y: 0, filter: 'blur(0px)', duration: 1.1, stagger: 0.12, ease: 'power2.out' }, 0.5);
   }
   teardown.push(() => intro.kill());
 
-  // Título: el h2 se revela línea por línea. onSplit recrea la línea de tiempo si el ancho cambia.
+  // Título: el h2 se revela línea por línea dentro de una máscara. onSplit recrea la línea de tiempo si el ancho cambia.
   if (heading) {
     const split = SplitText.create(heading, {
       type: 'lines',
+      mask: 'lines',
       aria: 'auto',
       autoSplit: true,
       onSplit(self) {
+        title?.kill();
         title = gsap.timeline({ paused: true, delay: 0.3 })
-          .from(self.lines, { yPercent: 55, opacity: 0, duration: 0.95, stagger: 0.12, ease: 'power3.out' });
+          .fromTo(self.lines,
+            { yPercent: 112, skewY: 4 },
+            { yPercent: 0, skewY: 0, duration: 1.1, stagger: 0.14, ease: 'power4.out' });
         if (played) title.progress(1);
         return title;
       },
@@ -127,10 +141,15 @@ function setupChapter(section: HTMLElement): () => void {
 
   if (media) teardown.push(spotlight(media));
 
+  // Cada marco del capítulo: velo, asentamiento y parallax (src/animations/frames.ts).
+  section.querySelectorAll<HTMLElement>('.chapter-frame').forEach(figure => {
+    teardown.push(frameMotion(figure, section));
+  });
+
   teardown.push(() => {
     section.classList.remove('film-chapter');
     for (const node of [...bars, fade, leak]) node?.remove();
-    gsap.set([...lines, ...(copy ? [copy] : [])], { clearProps: 'opacity,transform' });
+    gsap.set([...lines, ...(copy ? [copy] : [])], { clearProps: 'opacity,transform,filter,letterSpacing' });
   });
 
   return () => {
@@ -143,11 +162,14 @@ export function mountFilm(root: HTMLElement, sections: HTMLElement[]): Film {
   // y el contenido queda en su estado final, visible y legible.
   const mq = gsap.matchMedia();
   mq.add(MOTION, () => {
+    // La clase se añade antes de ocultar nada: el CSS de respaldo solo actúa cuando JS ya está activo.
+    document.documentElement.classList.add('motion-ready');
     const undo = sections.map(section => setupChapter(section));
     root.dataset.film = 'on';
     return () => {
       for (const revert of undo) revert();
       delete root.dataset.film;
+      document.documentElement.classList.remove('motion-ready');
     };
   });
 
