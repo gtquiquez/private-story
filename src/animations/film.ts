@@ -110,7 +110,6 @@ function setupChapter(section: HTMLElement): () => void {
     const sweep = decor('film-sweep');
     const split = SplitText.create(heading, {
       type: 'lines',
-      mask: 'lines',
       aria: 'auto',
       autoSplit: true,
       onSplit(self) {
@@ -118,8 +117,8 @@ function setupChapter(section: HTMLElement): () => void {
         heading.append(sweep);
         title = gsap.timeline({ paused: true, delay: 0.3 })
           .fromTo(self.lines,
-            { yPercent: 112, skewY: 4, letterSpacing: '0.09em' },
-            { yPercent: 0, skewY: 0, letterSpacing: '-0.035em', duration: 1.25, stagger: 0.14, ease: 'power4.out' })
+            { yPercent: 60, opacity: 0, skewY: 4, letterSpacing: '0.09em' },
+            { yPercent: 0, opacity: 1, skewY: 0, letterSpacing: '-0.035em', duration: 1.25, stagger: 0.14, ease: 'power4.out' })
           .fromTo(sweep,
             { xPercent: -120, opacity: 0 },
             { xPercent: 120, opacity: 1, duration: 1.5, ease: 'power2.inOut' }, 0.55)

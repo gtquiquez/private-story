@@ -111,7 +111,7 @@ export function renderJourney(container: HTMLElement, chapters: Chapter[], perio
       art.dataset.scene = number;
       art.setAttribute('aria-hidden', 'true');
       art.append(element('span'), element('span'), element('span'));
-      if (!chapter.images.length || chapter.images.every(({ asset }) => references.has(asset.name))) frames.append(art);
+      if (!chapter.images.length) frames.append(art);
       for (const [imageIndex, media] of images.entries()) {
         const frame = element('figure', 'chapter-frame');
         const image = element('img');
@@ -123,7 +123,6 @@ export function renderJourney(container: HTMLElement, chapters: Chapter[], perio
         image.decoding = 'async';
         pending.set(image, media);
         frame.append(image);
-        if (reference) frame.append(element('figcaption', 'reference', 'Referencia del escenario'));
         if (chapter.id === 'glamping' && !reference) frame.classList.add('projection');
         (track ?? frames).append(frame);
         imageObserver.observe(image);
