@@ -1,5 +1,9 @@
 import manifest from '../../config/assets.json';
 import type { Chapter } from './chapters';
+import { mountSkyControls, type SkyEvent } from '../animations/sky';
+import { mountFilm } from '../animations/film';
+import { LOOKS, type Look } from '../scenes/looks';
+import { mountStage, type Stage } from '../scenes/stage';
 
 const references = new Set(manifest.assets.filter(asset => asset.role === 'reference').map(asset => `${asset.id}.webp`));
 
@@ -111,6 +115,35 @@ export function renderJourney(container: HTMLElement, chapters: Chapter[], perio
     sections.push(section);
   }
 
+  // Escenario global: cada capítulo aporta su ambiente y el scroll interpola entre ellos.
+  const looks = chapters
+    .map(chapter => LOOKS[chapter.id])
+    .filter((look): look is Look => Boolean(look));
+  let stage: Stage | undefined;
+  function progressAt() {
+    const line = window.innerHeight * 0.5;
+    let index = 0;
+    for (const [position, section] of sections.entries()) {
+      if (section.getBoundingClientRect().top <= line) index = position;
+    }
+    const current = sections[index];
+    const next = sections[index + 1];
+    if (!current || !next) return index;
+    const top = current.getBoundingClientRect().top;
+    const span = next.getBoundingClientRect().top - top;
+    const t = span > 0 ? Math.min(1, Math.max(0, (line - top) / span)) : 0;
+    return index + t;
+  }
+  function updateStage() {
+    if (!stage) return;
+    stage.setProgress(progressAt());
+    const range = document.documentElement.scrollHeight - window.innerHeight;
+    stage.setScroll(range > 0 ? (window.scrollY / range) * 2 - 1 : 0);
+  }
+  function onPointer(event: PointerEvent) {
+    stage?.setPointer((event.clientX / window.innerWidth) * 2 - 1, (event.clientY / window.innerHeight) * 2 - 1);
+  }
+
   const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
   let stopped = false;
   let activeAnimation: (() => void) | undefined;
@@ -140,14 +173,26 @@ export function renderJourney(container: HTMLElement, chapters: Chapter[], perio
 
   function schedule() {
     cancelAnimationFrame(frame);
-    frame = requestAnimationFrame(updateActive);
+    frame = requestAnimationFrame(() => {
+      updateActive();
+      updateStage();
+    });
   }
 
   function stopMotion() {
     if (motion.matches) activeAnimation?.();
   }
   motion.addEventListener('change', stopMotion);
-  container.replaceChildren(nav, ...sections);
+  const sky = mountSkyControls(container);
+  const unsubscribe = sky.subscribe((event: SkyEvent) => {
+    if (event.type === 'daylight') stage?.setDaylight(event.value);
+    else stage?.setForest(event.on);
+  });
+  container.replaceChildren(sky.controls, nav, ...sections);
+  const film = mountFilm(container, sections);
+  stage = mountStage(container, looks);
+  window.addEventListener('pointermove', onPointer, { passive: true });
+  updateStage();
   if (period && sections[0]) {
     sections[0].querySelector('.chapter-copy')?.prepend(element('p', 'chapter-context', period));
   }
@@ -165,6 +210,12 @@ export function renderJourney(container: HTMLElement, chapters: Chapter[], perio
       window.removeEventListener('scroll', schedule);
       window.removeEventListener('resize', schedule);
       imageObserver.disconnect();
+      unsubscribe();
+      window.removeEventListener('pointermove', onPointer);
+      stage?.dispose();
+      stage = undefined;
+      film.dispose();
+      sky.dispose();
       for (const url of urls) URL.revokeObjectURL(url);
       urls.clear();
       pending.clear();

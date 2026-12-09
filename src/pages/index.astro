@@ -3,6 +3,9 @@ import AccessPanel from '../components/AccessPanel.astro';
 import { buildPublication } from '../config/build-publication';
 import '../styles/global.css';
 import '../styles/cinema.css';
+import '../styles/sky.css';
+import '../styles/film.css';
+import '../styles/stage.css';
 const privatePreview = import.meta.env.DEV && Boolean(process.env.PRIVATE_STORY_LOCAL_ENVELOPE);
 ---
 <!doctype html>
@@ -12,6 +15,7 @@ const privatePreview = import.meta.env.DEV && Boolean(process.env.PRIVATE_STORY_
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#fff3df" />
     <meta name="robots" content="noindex, nofollow, noarchive" />
+    <link rel="icon" type="image/svg+xml" href={`${import.meta.env.BASE_URL}favicon.svg`} />
     <title>{buildPublication.active ? '49 días y 49 noches' : 'Private Story'}</title>
   </head>
   <body>
