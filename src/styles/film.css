@@ -117,3 +117,41 @@ html.motion-ready .chapter-media { background: var(--chapter-wash, #f8ccd7); }
 /* Títulos en móvil: más alto de línea para que los descendentes no se recorten en la máscara. */
 .chapter h2 { line-height: 1.14; }
 .chapter h2 > div { padding-block: .3em; margin-block: -.3em; }
+
+/* Fotos sin fondo azul: el marco es un cajón oscuro y sobrio; la foto siempre se ve completa. */
+.chapter-media { background: rgb(14 9 18 / .42); padding: .5rem; }
+html.motion-ready .chapter-media { background: rgb(14 9 18 / .42); }
+.chapter-frame { background: transparent; }
+.chapter-frame img { border-radius: .3rem; }
+
+/* Carrusel de fotos por capítulo. */
+.carousel { padding-bottom: .6rem; }
+.carousel-track {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+  border-radius: .3rem;
+}
+.carousel-track::-webkit-scrollbar { display: none; }
+.carousel-track > .chapter-frame { flex: 0 0 100%; scroll-snap-align: center; }
+.carousel-track:focus-visible { outline: 2px solid #fff3df; outline-offset: 3px; }
+.carousel-controls { display: flex; align-items: center; justify-content: space-between; gap: .6rem; margin-top: .6rem; }
+.carousel-step,
+.carousel-dot {
+  width: auto;
+  min-height: 2.2rem;
+  padding: .3rem .8rem;
+  border: 1px solid #fff3df99;
+  border-radius: 999px;
+  background: rgb(14 9 18 / .55);
+  color: #fff3df;
+  font-size: .9rem;
+  cursor: pointer;
+}
+.carousel-dots { display: flex; gap: .45rem; flex-wrap: wrap; justify-content: center; }
+.carousel-dot { min-width: 2.2rem; padding: .3rem .5rem; }
+.carousel-dot[aria-current] { background: #fff3df; color: #321727; }
+.carousel-step:focus-visible,
+.carousel-dot:focus-visible { outline: 2px solid #fff3df; outline-offset: 3px; }
