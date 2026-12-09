@@ -1,5 +1,8 @@
 import manifest from '../../config/assets.json';
 import type { Chapter } from './chapters';
+import { mountSky } from '../animations/sky';
+import { mountFilm } from '../animations/film';
+import type { FilmGrade } from '../scenes/film';
 
 const references = new Set(manifest.assets.filter(asset => asset.role === 'reference').map(asset => `${asset.id}.webp`));
 
@@ -29,6 +32,7 @@ export function renderJourney(container: HTMLElement, chapters: Chapter[], perio
       urls.add(url);
       image.src = url;
       pending.delete(image);
+      mountGrade(image);
       imageObserver.unobserve(image);
     }
   }, { rootMargin: '280px' });
@@ -111,6 +115,25 @@ export function renderJourney(container: HTMLElement, chapters: Chapter[], perio
     sections.push(section);
   }
 
+  // Atmósfera WebGL solo para fotografías únicas; las galerías conservan el marco CSS.
+  const grades = new Map<HTMLElement, FilmGrade>();
+  let skyValue = 1;
+  let forestOn = false;
+  function mountGrade(image: HTMLImageElement) {
+    const media = image.closest<HTMLElement>('.chapter-media');
+    if (!media || grades.has(media) || media.querySelectorAll('img').length !== 1 || media.querySelector('.cinema-art')) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    void import('../scenes/film').then(({ mountFilmGrade }) => {
+      if (stopped || grades.has(media)) return;
+      const grade = mountFilmGrade(media, image);
+      if (!grade) return;
+      grade.setSky(skyValue);
+      grade.setForest(forestOn);
+      grades.set(media, grade);
+      media.dataset.filmGrade = 'on';
+    }).catch(() => {});
+  }
+
   const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
   let stopped = false;
   let activeAnimation: (() => void) | undefined;
@@ -147,7 +170,23 @@ export function renderJourney(container: HTMLElement, chapters: Chapter[], perio
     if (motion.matches) activeAnimation?.();
   }
   motion.addEventListener('change', stopMotion);
-  container.replaceChildren(nav, ...sections);
+  const sky = mountSky(container, sections);
+  const unsubscribe = sky.subscribe(event => {
+    if (event.type === 'time') {
+      skyValue = event.value;
+      for (const grade of grades.values()) grade.setSky(event.value);
+    } else if (event.type === 'forest') {
+      forestOn = event.on;
+      for (const grade of grades.values()) grade.setForest(event.on);
+    } else {
+      const grade = grades.get(event.media);
+      if (!grade) return;
+      if (event.type === 'pointer') grade.setPointer(event.x, event.y);
+      else grade.setScroll(event.value);
+    }
+  });
+  container.replaceChildren(sky.controls, nav, ...sections);
+  const film = mountFilm(container, sections);
   if (period && sections[0]) {
     sections[0].querySelector('.chapter-copy')?.prepend(element('p', 'chapter-context', period));
   }
@@ -165,6 +204,11 @@ export function renderJourney(container: HTMLElement, chapters: Chapter[], perio
       window.removeEventListener('scroll', schedule);
       window.removeEventListener('resize', schedule);
       imageObserver.disconnect();
+      unsubscribe();
+      for (const grade of grades.values()) grade.dispose();
+      grades.clear();
+      film.dispose();
+      sky.dispose();
       for (const url of urls) URL.revokeObjectURL(url);
       urls.clear();
       pending.clear();

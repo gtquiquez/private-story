@@ -3,6 +3,8 @@ import AccessPanel from '../components/AccessPanel.astro';
 import { buildPublication } from '../config/build-publication';
 import '../styles/global.css';
 import '../styles/cinema.css';
+import '../styles/sky.css';
+import '../styles/film.css';
 const privatePreview = import.meta.env.DEV && Boolean(process.env.PRIVATE_STORY_LOCAL_ENVELOPE);
 ---
 <!doctype html>
@@ -10,7 +12,7 @@ const privatePreview = import.meta.env.DEV && Boolean(process.env.PRIVATE_STORY_
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#100d0e" />
+    <meta name="theme-color" content="#fff3df" />
     <meta name="robots" content="noindex, nofollow, noarchive" />
     <title>{buildPublication.active ? '49 días y 49 noches' : 'Private Story'}</title>
   </head>
@@ -18,7 +20,7 @@ const privatePreview = import.meta.env.DEV && Boolean(process.env.PRIVATE_STORY_
     <div class="site">
       {buildPublication.active && (
         <header class="header">
-          <span class="wordmark"><span class="sigil" aria-hidden="true">◇</span> Archivo de recuerdos</span>
+          <span class="wordmark"><span class="candy" aria-hidden="true"><span></span></span> Dulce</span>
           {buildPublication.mode === 'demo' && <span class="demo">{privatePreview ? 'Revisión local' : 'Demostración'}</span>}
         </header>
       )}

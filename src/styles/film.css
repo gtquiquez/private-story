@@ -1,0 +1,70 @@
+/* Película: letterbox, fundidos, destellos, foco de luz y créditos.
+   Solo afecta a elementos creados por mountFilm (src/animations/film.ts). */
+
+.chapter.film-chapter { position: relative; }
+
+.chapter.film-chapter .eyebrow { letter-spacing: .24em; }
+.chapter.film-chapter h2 { letter-spacing: -.035em; }
+.chapter.film-chapter .chapter-context {
+  font-family: var(--serif);
+  font-style: italic;
+  letter-spacing: .03em;
+}
+
+.film-letterbox {
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 3;
+  height: 16%;
+  background: var(--paper);
+  pointer-events: none;
+}
+.film-letterbox--top { top: 0; }
+.film-letterbox--bottom { bottom: 0; }
+
+.film-fade {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background: var(--ink);
+  pointer-events: none;
+}
+
+.chapter-media > .film-leak {
+  position: absolute;
+  z-index: 4;
+  inset: -20% -40%;
+  opacity: 0;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  background: radial-gradient(ellipse 30% 55% at 50% 40%, var(--chapter-wash, #ffbf69) 0, transparent 100%);
+}
+
+.chapter-media > .film-spot {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  opacity: 0;
+  pointer-events: none;
+  mix-blend-mode: soft-light;
+  background: radial-gradient(circle at var(--film-x, 50%) var(--film-y, 50%), #fff6dc 0, #ffe2a447 12%, transparent 42%);
+}
+.chapter-media > .film-spot.film-spot--on { opacity: .9; }
+
+@keyframes film-leak {
+  0% { opacity: 0; transform: translateX(-45%) rotate(-10deg); }
+  30% { opacity: .75; }
+  100% { opacity: 0; transform: translateX(40%) rotate(-10deg); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .chapter-media > .film-leak.film-leak--on {
+    animation: film-leak 1.8s cubic-bezier(.3, .1, .3, 1) both;
+  }
+  .chapter-media > .film-spot { transition: opacity .5s ease; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .film-letterbox, .film-fade, .chapter-media > .film-leak, .chapter-media > .film-spot { display: none; }
+}

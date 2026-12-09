@@ -1,20 +1,28 @@
 import { gsap } from 'gsap';
-import { animateReveal } from './reveal';
 
-const sceneMotion: Partial<Record<string, gsap.TweenVars>> = {
-  '02': { scale: 0.95, opacity: 0.82, transformOrigin: '50% 46%' },
-  '05': { x: 10, opacity: 0.88 },
-  '06': { y: -12, opacity: 0.85 },
+const sceneMotion: Record<string, gsap.TweenVars> = {
+  '01': { xPercent: -5, scale: 1.07 },
+  '02': { scale: 1.17, transformOrigin: '50% 46%' },
+  '03': { rotation: -3, scale: 1.13 },
+  '04': { yPercent: 8, scale: 1.09 },
+  '05': { xPercent: 8, scale: 1.12 },
+  '06': { yPercent: -10, scale: 1.16 },
+  '07': { rotation: 3, scale: 1.13 },
 };
 
 export function animateChapter(element: HTMLElement): () => void {
-  const scene = element.dataset.scene ?? element.querySelector<HTMLElement>('.cinema-art')?.dataset.scene;
-  const start = scene ? sceneMotion[scene] : undefined;
-  if (!start) return animateReveal(element);
-
   const media = gsap.matchMedia();
   media.add('(prefers-reduced-motion: no-preference)', () => {
-    gsap.from(element, { ...start, duration: 0.58, ease: 'power2.out' });
+    const swipe = document.createElement('span');
+    swipe.className = 'scene-swipe';
+    swipe.setAttribute('aria-hidden', 'true');
+    element.append(swipe);
+    const start = sceneMotion[element.dataset.scene ?? ''] ?? {};
+    const layers = Array.from(element.querySelectorAll('.cinema-art, .chapter-frame'));
+    gsap.timeline({ onComplete: () => { swipe.remove(); } })
+      .fromTo(swipe, { xPercent: 0 }, { xPercent: 104, duration: .58, ease: 'power2.inOut' }, 0)
+      .from(layers, { ...start, duration: .75, stagger: .04, ease: 'power3.out' }, .04);
+    return () => swipe.remove();
   });
   return () => media.revert();
 }
@@ -51,7 +59,7 @@ function animateBox(box: HTMLElement, state: 'open' | 'closed'): Promise<void> {
       rotateX: from,
     }, {
       rotateX: to,
-      duration: state === 'open' ? 0.42 : 0.6,
+      duration: state === 'open' ? 0.7 : 0.6,
       ease: 'power2.inOut',
       overwrite: 'auto',
       clearProps: 'transform',

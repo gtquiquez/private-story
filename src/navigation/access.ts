@@ -112,6 +112,8 @@ export function setupAccess(panel: HTMLElement) {
       prepareClosing();
     } catch {
       if (request.signal.aborted) return;
+      // Si renderJourney falla a medio montaje, el texto descifrado no debe quedar en el DOM oculto.
+      content.replaceChildren();
       clear();
       startScene();
       password.setAttribute('aria-invalid', 'true');
