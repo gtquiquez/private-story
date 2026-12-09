@@ -29,7 +29,7 @@ ${index === 1 || index === 2 ? '14 de noviembre de 2034. ' : ''}Instrucción de 
 Título: **Relato ficticio** (10 al 14 de noviembre de 2034, 4 días transcurridos).
 ## Guion y storyboard
 ${chapters.join('\n\n')}
-## Manifiesto de activos (13 archivos)
+## Manifiesto de activos (12 archivos)
 | ID | Capítulo | Archivo original | Uso |
 |---|---|---|---|
 ${rows.join('\n')}
@@ -86,7 +86,7 @@ describe('importación local de imágenes y narrativa', () => {
     if (!png) throw new Error('Faltó un nombre ficticio')
     await sharp({ create: { width: 4, height: 2, channels: 3, background: '#345' } })
       .jpeg().toFile(join(images, png))
-    await expect(run('inspect')).rejects.toMatchObject({ code: 1, stdout: expect.stringContaining('0/13') })
+    await expect(run('inspect')).rejects.toMatchObject({ code: 1, stdout: expect.stringContaining('0/12') })
 
     const manifest = JSON.parse(await readFile(report, 'utf8'))
     expect(manifest.assets[0]).toMatchObject({
@@ -102,7 +102,7 @@ describe('importación local de imágenes y narrativa', () => {
 
   it('reproduce el texto y la carta, rota y reduce imágenes, elimina EXIF y cifra con una clave separada', async () => {
     await makeOriginals()
-    expect((await run('inspect')).stdout).toContain('13/13')
+    expect((await run('inspect')).stdout).toContain('12/12')
     const { stdout, stderr } = await encrypt()
     const password = (await readFile(secret, 'utf8')).trim()
     const encrypted = await readFile(output, 'utf8')
@@ -122,7 +122,7 @@ describe('importación local de imágenes y narrativa', () => {
     expect(chapters[1]?.context).toBe('Campamento ficticio · 14 de noviembre de 2034')
     expect(chapters[2]?.context).toBeUndefined()
     expect(story.title).toBe('Relato ficticio')
-    expect(story.assets).toHaveLength(13)
+    expect(story.assets).toHaveLength(12)
     const hero = chapters.find((chapter) => chapter.id === 'atitlan')?.images[0]
     if (!hero) throw new Error('Faltó la foto protagonista')
     expect(hero.asset.name).toBe(`${id}.webp`)

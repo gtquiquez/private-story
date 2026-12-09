@@ -1,0 +1,164 @@
+/* Película: letterbox, fundidos, destellos, foco de luz y créditos.
+   Solo afecta a elementos creados por mountFilm (src/animations/film.ts). */
+
+.chapter.film-chapter { position: relative; }
+
+.chapter.film-chapter .eyebrow { letter-spacing: .24em; }
+.chapter.film-chapter h2 { position: relative; letter-spacing: -.035em; }
+
+/* Barrido de luz sobre el título: una franja suave que cruza las líneas una vez al entrar. */
+.chapter h2 > .film-sweep {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(104deg, transparent 38%, #fff6dcb3 50%, transparent 62%);
+  mix-blend-mode: soft-light;
+  opacity: 0;
+  transform: translateX(-120%);
+}
+.chapter.film-chapter .chapter-context {
+  font-family: var(--serif);
+  font-style: italic;
+  letter-spacing: .03em;
+}
+
+.film-letterbox {
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 3;
+  height: 16%;
+  background: var(--paper);
+  pointer-events: none;
+}
+.film-letterbox--top { top: 0; }
+.film-letterbox--bottom { bottom: 0; }
+
+.film-fade {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background: var(--ink);
+  pointer-events: none;
+}
+
+.chapter-media > .film-leak {
+  position: absolute;
+  z-index: 4;
+  inset: -20% -40%;
+  opacity: 0;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  background: radial-gradient(ellipse 30% 55% at 50% 40%, var(--chapter-wash, #ffbf69) 0, transparent 100%);
+}
+
+.chapter-media > .film-spot {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  opacity: 0;
+  pointer-events: none;
+  mix-blend-mode: soft-light;
+  background: radial-gradient(circle at var(--film-x, 50%) var(--film-y, 50%), #fff6dc 0, #ffe2a447 12%, transparent 42%);
+}
+.chapter-media > .film-spot.film-spot--on { opacity: .9; }
+
+@keyframes film-leak {
+  0% { opacity: 0; transform: translateX(-45%) rotate(-10deg); }
+  30% { opacity: .75; }
+  100% { opacity: 0; transform: translateX(40%) rotate(-10deg); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .chapter-media > .film-leak.film-leak--on {
+    animation: film-leak 1.8s cubic-bezier(.3, .1, .3, 1) both;
+  }
+  .chapter-media > .film-spot { transition: opacity .5s ease; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .film-letterbox, .film-fade, .chapter-media > .film-leak, .chapter-media > .film-spot { display: none; }
+}
+
+/* Marcos de capítulo (src/animations/frames.ts). Solo existen cuando JS monta el movimiento. */
+html.motion-ready .chapter-media { background: var(--chapter-wash, #f8ccd7); }
+.chapter-frame.film-frame { position: relative; }
+.film-frame .frame-inner { display: block; position: relative; }
+.film-frame .frame-brackets {
+  position: absolute;
+  inset: .6rem;
+  width: calc(100% - 1.2rem);
+  height: calc(100% - 1.2rem);
+  z-index: 2;
+  overflow: visible;
+  pointer-events: none;
+  fill: none;
+  stroke: var(--chapter-accent, #08665f);
+  stroke-width: 1.6;
+  filter: drop-shadow(0 0 2px #0000005c);
+}
+.film-frame .frame-brackets path {
+  vector-effect: non-scaling-stroke;
+  stroke-linecap: square;
+  stroke-dasharray: 100 100;
+}
+.film-frame .frame-inner { overflow: hidden; }
+@media (prefers-reduced-motion: reduce) {
+  .chapter h2 > .film-sweep { display: none; }
+}
+
+/* Máscara de líneas del título: deja aire para descendentes en móvil. */
+.chapter h2 > div {
+  padding-block: .24em;
+  margin-block: -.24em;
+}
+
+/* Títulos en móvil: más alto de línea para que los descendentes no se recorten en la máscara. */
+.chapter h2 { line-height: 1.14; }
+.chapter h2 > div { padding-block: .3em; margin-block: -.3em; }
+
+/* Fotos sin fondo azul: el marco es un cajón oscuro y sobrio; la foto siempre se ve completa. */
+.chapter-media { background: rgb(14 9 18 / .42); padding: .5rem; }
+html.motion-ready .chapter-media { background: rgb(14 9 18 / .42); }
+.chapter-frame { background: transparent; }
+.chapter-frame img { border-radius: .3rem; }
+
+/* Carrusel de fotos por capítulo. */
+.carousel { padding-bottom: .6rem; }
+.carousel-track {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+  border-radius: .3rem;
+}
+.carousel-track::-webkit-scrollbar { display: none; }
+.carousel-track > .chapter-frame { flex: 0 0 100%; scroll-snap-align: center; }
+.carousel-track:focus-visible { outline: 2px solid #fff3df; outline-offset: 3px; }
+.carousel-controls { display: flex; align-items: center; justify-content: space-between; gap: .6rem; margin-top: .6rem; }
+.carousel-step,
+.carousel-dot {
+  width: auto;
+  min-height: 2.2rem;
+  padding: .3rem .8rem;
+  border: 1px solid #fff3df99;
+  border-radius: 999px;
+  background: rgb(14 9 18 / .55);
+  color: #fff3df;
+  font-size: .9rem;
+  cursor: pointer;
+}
+.carousel-dots { display: flex; gap: .45rem; flex-wrap: wrap; justify-content: center; }
+.carousel-dot { min-width: 2.2rem; padding: .3rem .5rem; }
+.carousel-dot[aria-current] { background: #fff3df; color: #321727; }
+.carousel-step:focus-visible,
+.carousel-dot:focus-visible { outline: 2px solid #fff3df; outline-offset: 3px; }
+
+/* Títulos de capítulo: tamaño contenido para que las líneas no se monten ni se corten en columnas estrechas. */
+.chapter h2 { font-size: clamp(1.9rem, 3.4vw, 3.3rem); letter-spacing: -.03em; line-height: 1.12; }
+.letter h2 { font-size: clamp(1.7rem, 3vw, 2.5rem); line-height: 1.18; }
+.chapter h2 > div { padding-block: .18em; margin-block: -.18em; }
+.chapter-copy { display: grid; gap: .5rem; }
+.chapter-copy .eyebrow { margin-bottom: 0; }

@@ -6,5 +6,6 @@ export default defineConfig({
   base: '/private-story',
   output: 'static',
   trailingSlash: 'always',
+  devToolbar: { enabled: false },
   vite: { plugins: [tailwind()] },
 });

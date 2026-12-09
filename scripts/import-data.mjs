@@ -137,7 +137,7 @@ export async function prepareStory(imagesDirectory, specification, specSha256, r
 
   const invalid = report.assets.filter((entry) => entry?.status !== 'ready').length
   if (report.assets.length !== template.assets.length || invalid > 0) {
-    throw new ImportError('La importación requiere las trece imágenes válidas en el manifiesto revisado.')
+    throw new ImportError('La importación requiere todas las imágenes del manifiesto válidas y revisadas.')
   }
 
   const assets = []

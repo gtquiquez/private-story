@@ -1,5 +1,8 @@
 import manifest from '../../config/assets.json';
 import type { Chapter } from './chapters';
+import { mountFilm } from '../animations/film';
+import { LOOKS, type Look } from '../scenes/looks';
+import { mountStage, type Stage } from '../scenes/stage';
 
 const references = new Set(manifest.assets.filter(asset => asset.role === 'reference').map(asset => `${asset.id}.webp`));
 
@@ -8,6 +11,45 @@ function element<K extends keyof HTMLElementTagNameMap>(tag: K, className?: stri
   if (className) node.className = className;
   if (text) node.textContent = text;
   return node;
+}
+
+// Carrusel de fotos de un capítulo: deslizamiento con ajuste por foto, flechas y puntos.
+function carouselControls(track: HTMLElement, title: string) {
+  const controls = element('div', 'carousel-controls');
+  const previous = element('button', 'carousel-step', '←');
+  const next = element('button', 'carousel-step', '→');
+  previous.type = 'button';
+  next.type = 'button';
+  previous.setAttribute('aria-label', `Foto anterior de ${title}`);
+  next.setAttribute('aria-label', `Foto siguiente de ${title}`);
+  const dots = element('div', 'carousel-dots');
+  dots.setAttribute('role', 'group');
+  dots.setAttribute('aria-label', `Fotos de ${title}`);
+  const frames = [...track.children] as HTMLElement[];
+  const marks = frames.map((_, index) => {
+    const dot = element('button', 'carousel-dot');
+    dot.type = 'button';
+    dot.setAttribute('aria-label', `Ir a la foto ${index + 1}`);
+    dot.addEventListener('click', () => track.scrollTo({ left: (frames[index]?.offsetLeft ?? 0), behavior: 'smooth' }));
+    dots.append(dot);
+    return dot;
+  });
+  const step = (direction: number) => track.scrollBy({ left: direction * track.clientWidth, behavior: 'smooth' });
+  previous.addEventListener('click', () => step(-1));
+  next.addEventListener('click', () => step(1));
+  track.addEventListener('scroll', () => {
+    const width = track.clientWidth || 1;
+    const index = Math.round(track.scrollLeft / width);
+    marks.forEach((mark, position) => mark.toggleAttribute('aria-current', position === index));
+  }, { passive: true });
+  track.setAttribute('tabindex', '0');
+  track.setAttribute('aria-label', `Fotos de ${title}. Usa las flechas del teclado para avanzar.`);
+  track.addEventListener('keydown', (event) => {
+    if (event.key === 'ArrowRight') { event.preventDefault(); step(1); }
+    if (event.key === 'ArrowLeft') { event.preventDefault(); step(-1); }
+  });
+  controls.append(previous, dots, next);
+  return controls;
 }
 
 export function renderJourney(container: HTMLElement, chapters: Chapter[], period?: string) {
@@ -60,7 +102,8 @@ export function renderJourney(container: HTMLElement, chapters: Chapter[], perio
     section.append(copy);
 
     if (chapter.id !== 'epilogue') {
-      const frames = element('div', chapter.images.length > 1 ? 'chapter-media gallery' : 'chapter-media');
+      const frames = element('div', chapter.images.length > 1 ? 'chapter-media carousel' : 'chapter-media');
+      const track = chapter.images.length > 1 ? element('div', 'carousel-track') : undefined;
       const images = [...chapter.images].sort((left, right) =>
         Number(references.has(left.asset.name)) - Number(references.has(right.asset.name)));
       frames.dataset.scene = number;
@@ -68,7 +111,7 @@ export function renderJourney(container: HTMLElement, chapters: Chapter[], perio
       art.dataset.scene = number;
       art.setAttribute('aria-hidden', 'true');
       art.append(element('span'), element('span'), element('span'));
-      if (!chapter.images.length || chapter.images.every(({ asset }) => references.has(asset.name))) frames.append(art);
+      if (!chapter.images.length) frames.append(art);
       for (const [imageIndex, media] of images.entries()) {
         const frame = element('figure', 'chapter-frame');
         const image = element('img');
@@ -80,10 +123,12 @@ export function renderJourney(container: HTMLElement, chapters: Chapter[], perio
         image.decoding = 'async';
         pending.set(image, media);
         frame.append(image);
-        if (reference) frame.append(element('figcaption', 'reference', 'Referencia del escenario'));
         if (chapter.id === 'glamping' && !reference) frame.classList.add('projection');
-        frames.append(frame);
+        (track ?? frames).append(frame);
         imageObserver.observe(image);
+      }
+      if (track) {
+        frames.append(track, carouselControls(track, chapter.title));
       }
       section.append(frames);
     }
@@ -109,6 +154,35 @@ export function renderJourney(container: HTMLElement, chapters: Chapter[], perio
     list.append(item);
     links.push(link);
     sections.push(section);
+  }
+
+  // Escenario global: cada capítulo aporta su ambiente y el scroll interpola entre ellos.
+  const looks = chapters
+    .map(chapter => LOOKS[chapter.id])
+    .filter((look): look is Look => Boolean(look));
+  let stage: Stage | undefined;
+  function progressAt() {
+    const line = window.innerHeight * 0.5;
+    let index = 0;
+    for (const [position, section] of sections.entries()) {
+      if (section.getBoundingClientRect().top <= line) index = position;
+    }
+    const current = sections[index];
+    const next = sections[index + 1];
+    if (!current || !next) return index;
+    const top = current.getBoundingClientRect().top;
+    const span = next.getBoundingClientRect().top - top;
+    const t = span > 0 ? Math.min(1, Math.max(0, (line - top) / span)) : 0;
+    return index + t;
+  }
+  function updateStage() {
+    if (!stage) return;
+    stage.setProgress(progressAt());
+    const range = document.documentElement.scrollHeight - window.innerHeight;
+    stage.setScroll(range > 0 ? (window.scrollY / range) * 2 - 1 : 0);
+  }
+  function onPointer(event: PointerEvent) {
+    stage?.setPointer((event.clientX / window.innerWidth) * 2 - 1, (event.clientY / window.innerHeight) * 2 - 1);
   }
 
   const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -140,7 +214,10 @@ export function renderJourney(container: HTMLElement, chapters: Chapter[], perio
 
   function schedule() {
     cancelAnimationFrame(frame);
-    frame = requestAnimationFrame(updateActive);
+    frame = requestAnimationFrame(() => {
+      updateActive();
+      updateStage();
+    });
   }
 
   function stopMotion() {
@@ -148,6 +225,10 @@ export function renderJourney(container: HTMLElement, chapters: Chapter[], perio
   }
   motion.addEventListener('change', stopMotion);
   container.replaceChildren(nav, ...sections);
+  const film = mountFilm(container, sections);
+  stage = mountStage(container, looks);
+  window.addEventListener('pointermove', onPointer, { passive: true });
+  updateStage();
   if (period && sections[0]) {
     sections[0].querySelector('.chapter-copy')?.prepend(element('p', 'chapter-context', period));
   }
@@ -165,6 +246,10 @@ export function renderJourney(container: HTMLElement, chapters: Chapter[], perio
       window.removeEventListener('scroll', schedule);
       window.removeEventListener('resize', schedule);
       imageObserver.disconnect();
+      window.removeEventListener('pointermove', onPointer);
+      stage?.dispose();
+      stage = undefined;
+      film.dispose();
       for (const url of urls) URL.revokeObjectURL(url);
       urls.clear();
       pending.clear();

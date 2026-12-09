@@ -1,0 +1,95 @@
+/* Escenario: texto directo sobre el fondo WebGL fijo (src/scenes/stage.ts).
+   Importar después de global.css y film.css. El escenario define --ink (texto principal),
+   --ink-soft (cuerpo, ~72 % de opacidad) y --ink-shadow (sombra suave del texto).
+   Los paneles que quedan (cabecera, pie, puerta, barra de capítulos) usan --surface, nunca --ink,
+   para que el cambio de noche a día no los vuelva ilegibles. */
+
+:root {
+  --panel: #fff3dfe6;
+  --panel-edge: #82465966;
+  --panel-shadow: 0 1.2rem 2.8rem -1.2rem #14061a8c;
+}
+
+.site { position: relative; z-index: 1; }
+
+.header, .footer {
+  margin-block: .9rem;
+  padding-inline: 1.1rem;
+  border: 1px solid var(--panel-edge);
+  border-radius: .6rem;
+  background: var(--surface);
+  box-shadow: var(--panel-shadow);
+  color: var(--muted);
+}
+.header { border-bottom: 1px solid var(--panel-edge); }
+.footer { min-height: 3.2rem; border-top: 1px solid var(--panel-edge); }
+
+.gate-copy {
+  padding: clamp(1.2rem, 3.5vw, 2.6rem);
+  border: 1px solid var(--panel-edge);
+  border-radius: .6rem;
+  background: var(--surface);
+  box-shadow: var(--panel-shadow);
+}
+
+.chapter-nav {
+  top: .6rem;
+  margin-block: .4rem .2rem;
+  overflow: hidden;
+  border: 1px solid var(--panel-edge);
+  border-radius: .6rem;
+  background: var(--surface);
+  box-shadow: var(--panel-shadow);
+}
+
+/* El texto va directo sobre la escena: sin panel, sin borde, sin desenfoque.
+   El capítulo activo marca su eje con una línea del color del capítulo. */
+.chapter-copy {
+  padding-inline-start: clamp(.9rem, 2.4vw, 1.6rem);
+  border-inline-start: 2px solid transparent;
+  transition: border-color .8s ease;
+}
+.chapter[data-active] .chapter-copy { border-inline-start-color: var(--chapter-accent); }
+/* Texto claro sobre una sombra suave de la escena: legible de noche, de día y en el atardecer. */
+.chapter-copy { position: relative; isolation: isolate; }
+.chapter-copy::before {
+  content: "";
+  position: absolute;
+  inset: -2.2rem -3rem;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 40% 50%, rgb(12 7 16 / .62), rgb(12 7 16 / .34) 55%, transparent 75%);
+  filter: blur(10px);
+}
+.chapter h2,
+.chapter .chapter-text,
+.chapter .chapter-context,
+.chapter .eyebrow {
+  color: #fff3df;
+  text-shadow: 0 1px 2px rgb(8 4 12 / .7), 0 0 22px rgb(8 4 12 / .55);
+}
+.chapter .chapter-text { color: #f7ecdc; }
+
+/* Carta: texto serif centrado en la escena, sin panel. */
+.letter { max-width: 43rem; }
+.letter .chapter-copy {
+  padding: clamp(1.4rem, 5vw, 3.4rem);
+  border-inline-start: 0;
+}
+.letter .chapter-text {
+  color: var(--ink-soft, rgb(255 243 223 / .72));
+  font: clamp(1.15rem, 3vw, 1.5rem)/1.7 var(--serif);
+}
+
+@supports (backdrop-filter: blur(1px)) {
+  .header, .footer, .gate-copy, .chapter-nav {
+    background: var(--panel);
+    backdrop-filter: blur(14px) saturate(1.15);
+    -webkit-backdrop-filter: blur(14px) saturate(1.15);
+  }
+  .chapter-nav { background: #fff3dfd9; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chapter-copy, .chapter-nav { transition: none; }
+}
