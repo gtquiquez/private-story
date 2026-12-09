@@ -18,6 +18,11 @@ export default defineConfig({
       name: 'webkit-ios',
       use: { ...devices['iPhone 13'] },
     },
+    {
+      name: 'chromium-desktop',
+      testMatch: '**/cinema.spec.ts',
+      use: { ...devices['Desktop Chrome'] },
+    },
   ],
   webServer: {
     command: 'npm run build && npm run preview -- --host 127.0.0.1 --port 4173 --ignore-lock',

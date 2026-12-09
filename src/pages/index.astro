@@ -2,54 +2,35 @@
 import AccessPanel from '../components/AccessPanel.astro';
 import { buildPublication } from '../config/build-publication';
 import '../styles/global.css';
+import '../styles/cinema.css';
+const privatePreview = import.meta.env.DEV && Boolean(process.env.PRIVATE_STORY_LOCAL_ENVELOPE);
 ---
 <!doctype html>
 <html lang="es">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#0e0d12" />
-    <meta name="robots" content="noindex, nofollow" />
-    <meta name="description" content="Private Story, una experiencia privada con acceso cifrado." />
-    <title>Private Story</title>
+    <meta name="theme-color" content="#100d0e" />
+    <meta name="robots" content="noindex, nofollow, noarchive" />
+    <title>{buildPublication.active ? '49 días y 49 noches' : 'Private Story'}</title>
   </head>
   <body>
     <div class="site">
-      <header class="header">
-        <div class="wordmark">
-          <span class="sigil" aria-hidden="true">✧</span>
-          <span>PRIVATE STORY</span>
-        </div>
-        {buildPublication.mode === 'demo' && <span class="demo">Demostración</span>}
-      </header>
-      <main class="layout">
+      {buildPublication.active && (
+        <header class="header">
+          <span class="wordmark"><span class="sigil" aria-hidden="true">◇</span> Archivo de recuerdos</span>
+          {buildPublication.mode === 'demo' && <span class="demo">{privatePreview ? 'Revisión local' : 'Demostración'}</span>}
+        </header>
+      )}
+      <main>
         {buildPublication.active ? <AccessPanel expiresAt={buildPublication.expiresAt} /> : (
-          <section class="access neutral" data-testid="neutral">
-            <h1>Private<br /><em>Story.</em></h1>
+          <section class="neutral" data-testid="neutral">
+            <h1>Private Story</h1>
             <p class="intro">Este archivo ya no está disponible.</p>
           </section>
         )}
-        <div class="visual" data-testid="scene" aria-hidden="true">
-          <div class="visual-light"></div>
-          <span class="corner corner-tl"></span><span class="corner corner-tr"></span>
-          <span class="corner corner-bl"></span><span class="corner corner-br"></span>
-        </div>
       </main>
-      <footer class="footer">
-        <span>PRIVATE STORY</span>
-        {buildPublication.active && <span class="privacy"><span aria-hidden="true">◇</span> DESCIFRADO EN EL NAVEGADOR</span>}
-      </footer>
+      {buildPublication.active && <footer class="footer">Descifrado en este navegador</footer>}
     </div>
-    {buildPublication.active && <script>
-      import { mountScene } from '../scenes/mount';
-
-      const scene = document.querySelector<HTMLElement>('[data-testid="scene"]');
-      if (scene) {
-        const dispose = mountScene(scene);
-        window.addEventListener('pagehide', (event) => {
-          if (!event.persisted) dispose();
-        });
-      }
-    </script>}
   </body>
 </html>

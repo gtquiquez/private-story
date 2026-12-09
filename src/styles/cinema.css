@@ -1,0 +1,388 @@
+.cinema-art {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  inline-size: 100%;
+  aspect-ratio: 4 / 3;
+  background-color: #17131b;
+  pointer-events: none;
+}
+
+.cinema-art::before,
+.cinema-art::after,
+.cinema-art > span {
+  position: absolute;
+  display: block;
+}
+
+.cinema-art::before,
+.cinema-art::after {
+  content: "";
+}
+
+.cinema-art::after {
+  z-index: 2;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 47%, transparent 40%, #07070aa8 100%);
+  box-shadow: inset 0 0 0 1px #ffffff17;
+}
+
+.cinema-art > span::before,
+.cinema-art > span::after {
+  content: "";
+  position: absolute;
+  display: block;
+}
+
+.cinema-box {
+  position: relative;
+  inline-size: min(72%, 19rem);
+  aspect-ratio: 1.9;
+  isolation: isolate;
+  perspective: 34rem;
+  pointer-events: none;
+}
+
+.cinema-box::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 30% -15% -12%;
+  background: radial-gradient(ellipse, #cc8c5741, #682b1820 56%, transparent 72%);
+  filter: blur(14px);
+}
+
+.cinema-box__lid,
+.cinema-box__base,
+.cinema-box__clasp {
+  position: absolute;
+  display: block;
+  box-sizing: border-box;
+}
+
+.cinema-box__lid {
+  z-index: 2;
+  inset: 9% 3% 39%;
+  border: 1px solid #bd825c;
+  border-radius: 10% 10% 6% 6% / 14% 14% 10% 10%;
+  background:
+    radial-gradient(ellipse at 42% 9%, #f4b2775c, transparent 72%),
+    repeating-linear-gradient(5deg, #fad5a307 0 2px, #210f110d 3px 5px),
+    linear-gradient(151deg, #8a513e, #4a2b2b 62%, #301b24);
+  box-shadow: inset 0 0 0 4px #32171d9c, inset 0 0 0 5px #d29d6c68, 0 6px 14px #0d080ba3;
+  transform-origin: center top;
+}
+
+.cinema-box__base {
+  inset: 55% 5% 2%;
+  border: 1px solid #ad744f;
+  border-top-color: #d69868;
+  border-radius: 0 0 8% 8% / 0 0 20% 20%;
+  background:
+    repeating-linear-gradient(-7deg, #d68c5d15 0 2px, transparent 2px 4px),
+    linear-gradient(165deg, #62382c, #382223 72%);
+  box-shadow: inset 0 3px #b57b50, inset 0 -4px #211318, 0 12px 30px #0a070dd1;
+}
+
+.cinema-box__clasp {
+  z-index: 3;
+  inset: 53% 45% 27%;
+  border: 1px solid #e6b779;
+  border-radius: 15% 15% 30% 30%;
+  background:
+    radial-gradient(ellipse at 50% 55%, #553924 0 13%, transparent 16%),
+    linear-gradient(145deg, #c5985f, #7c5335 75%);
+  box-shadow: inset 0 0 4px #edc89698, 0 2px 5px #0a070dbc;
+}
+
+.cinema-box[data-box="open"] > .cinema-box__lid {
+  transform: rotateX(-108deg);
+}
+
+.cinema-art[data-scene="01"] {
+  background:
+    radial-gradient(ellipse at 53% 23%, #fbc48a60, transparent 67%),
+    linear-gradient(175deg, #432922, #643832 55%, #1a141a);
+}
+
+.cinema-art[data-scene="01"]::before {
+  inset: 10% 9% 17%;
+  border: 1px solid #fac8994a;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 31%, #2a1b1bb5 31% 34%),
+    repeating-linear-gradient(0deg, transparent 0 31%, #361d1eab 31% 34%),
+    radial-gradient(ellipse at 54% 50%, #e4a779ae, #7b4c4fcf 73%);
+  border-radius: 44% 44% 0 0 / 24% 24% 0 0;
+  box-shadow: 0 0 4rem #dca77b31;
+  transform: perspective(34rem) rotateY(-14deg);
+}
+
+.cinema-art[data-scene="01"] > span:nth-child(1) {
+  inset: 72% 0 0;
+  background:
+    repeating-linear-gradient(174deg, #21161b35 0 1px, transparent 2px 6px),
+    linear-gradient(158deg, #956144, #3b2728);
+  box-shadow: 0 -3px #cd956b73;
+}
+
+.cinema-art[data-scene="01"] > span:nth-child(2),
+.cinema-art[data-scene="01"] > span:nth-child(3) {
+  inset: 56% 51% 19% 30%;
+  border-radius: 7% 7% 38% 38%;
+  background: radial-gradient(ellipse at 50% 3%, #694231 0 20%, #e7c2a7 21% 26%, transparent 27%),
+    linear-gradient(112deg, #eed1b4, #a76d54 82%);
+  box-shadow: 0 9px 11px #201217ab;
+}
+
+.cinema-art[data-scene="01"] > span:nth-child(3) {
+  inset: 60% 24% 16% 58%;
+  background: radial-gradient(ellipse at 50% 3%, #694231 0 20%, #dab29b 21% 26%, transparent 27%),
+    linear-gradient(112deg, #d3a28e, #784d54 85%);
+}
+
+.cinema-art[data-scene="01"] > span:nth-child(n + 2)::before {
+  inset: 20% -21% 22% 84%;
+  border: 3px solid #dbad91;
+  border-radius: 0 65% 65% 0;
+}
+
+.cinema-art[data-scene="01"] > span:nth-child(n + 2)::after {
+  inset: -76% 27% 101% 19%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 34% 82%, #fff1d75c, transparent 62%);
+  filter: blur(4px);
+  transform: rotate(17deg);
+}
+
+.cinema-art[data-scene="02"] {
+  background:
+    repeating-linear-gradient(109deg, transparent 0 24px, #adc8d313 25px, transparent 27px 48px),
+    radial-gradient(ellipse at 50% 51%, #345e68, #191a35 56%, #111d23);
+}
+
+.cinema-art[data-scene="02"] > span:nth-child(1) {
+  inset: 5% -5% auto;
+  height: 16%;
+  border-bottom: 1px solid #edbe8379;
+  border-radius: 0 0 60% 60%;
+  background:
+    radial-gradient(circle at 15% 65%, #ffeace 0 1%, #efb47870 2%, transparent 5%),
+    radial-gradient(circle at 29% 88%, #ffeace 0 1%, #efb47870 2%, transparent 5%),
+    radial-gradient(circle at 44% 97%, #ffeace 0 1%, #efb47870 2%, transparent 5%),
+    radial-gradient(circle at 60% 94%, #ffeace 0 1%, #efb47870 2%, transparent 5%),
+    radial-gradient(circle at 75% 79%, #ffeace 0 1%, #efb47870 2%, transparent 5%),
+    radial-gradient(circle at 88% 59%, #ffeace 0 1%, #efb47870 2%, transparent 5%);
+}
+
+.cinema-art[data-scene="02"] > span:nth-child(2) {
+  inset: 26% 24% 26%;
+  border: 3px solid #c5b9a6;
+  border-radius: 1%;
+  background: radial-gradient(ellipse at 51% 47%, #dac8ae, #829aa7 75%);
+  box-shadow: 0 0 28px #9fcde963;
+}
+
+.cinema-art[data-scene="02"] > span:nth-child(2)::before,
+.cinema-art[data-scene="02"] > span:nth-child(2)::after {
+  inset: 100% 10% -35% auto;
+  width: 2px;
+  background-color: #bba280;
+}
+
+.cinema-art[data-scene="02"] > span:nth-child(2)::after {
+  inset-inline: 10% auto;
+}
+
+.cinema-art[data-scene="02"] > span:nth-child(3) {
+  inset: 75% 0 0;
+  background:
+    repeating-linear-gradient(2deg, #9fdfbc10 0 1px, transparent 2px 6px),
+    radial-gradient(ellipse at 50% 0, #466759, #151c22);
+}
+
+.cinema-art[data-scene="03"] {
+  background:
+    repeating-linear-gradient(35deg, #f7d4970c 0 2px, transparent 3px 12px),
+    radial-gradient(ellipse at 50% 36%, #ab7764, #695152 58%, #342929);
+}
+
+.cinema-art[data-scene="03"] > span:nth-child(1),
+.cinema-art[data-scene="03"] > span:nth-child(2) {
+  inset: 21% 50% 14% 11%;
+  background:
+    radial-gradient(ellipse at 49% 10%, #291a21 0 13%, #a76a71 14% 17%, transparent 18%),
+    repeating-linear-gradient(89deg, #e8a8a513 0 1px, transparent 2px 4px),
+    linear-gradient(137deg, #b05d6c, #653241 78%);
+  clip-path: polygon(33% 0, 67% 0, 99% 17%, 89% 42%, 74% 35%, 75% 100%, 25% 100%, 26% 35%, 10% 42%, 1% 17%);
+  transform: rotate(-12deg);
+}
+
+.cinema-art[data-scene="03"] > span:nth-child(2) {
+  inset: 16% 11% 19% 50%;
+  transform: rotate(13deg);
+}
+
+.cinema-art[data-scene="04"] {
+  background:
+    radial-gradient(ellipse at 45% 36%, #e6936683, transparent 68%),
+    repeating-linear-gradient(0deg, #da9e753b 0 2px, transparent 3px 28px),
+    repeating-linear-gradient(90deg, #4f2826 0 31px, #ba7754 32px, #43292c 33px 64px);
+}
+
+.cinema-art[data-scene="04"] > span:nth-child(1) {
+  inset: 65% 0 0;
+  background:
+    repeating-linear-gradient(6deg, #f8b1850c 0 1px, transparent 3px 5px),
+    linear-gradient(172deg, #7c4734, #281f22);
+  transform: skewY(-4deg);
+}
+
+.cinema-art[data-scene="04"] > span:nth-child(2) {
+  inset: 50% 44% 15%;
+  border: 1px solid #ffe0aa6b;
+  border-radius: 13% 13% 18% 18%;
+  background: radial-gradient(ellipse at 50% 9%, #fff3b6, #cf8749 37%, #672d2a);
+  box-shadow: 0 0 23px #efad6d67, inset 0 0 12px #ffdf9a65;
+}
+
+.cinema-art[data-scene="04"] > span:nth-child(2)::before {
+  inset: -27% 32% 92%;
+  border-radius: 73% 38% 55% 41%;
+  background: #fff0ba;
+  transform: rotate(11deg);
+  box-shadow: 0 0 30px 7px #ffaf5782;
+}
+
+.cinema-art[data-scene="05"] {
+  background:
+    radial-gradient(ellipse at 18% 29%, #f655655c, transparent 46%),
+    radial-gradient(ellipse at 73% 36%, #aa67ed86, transparent 50%),
+    radial-gradient(ellipse at 51% 77%, #ba3d673a, #1a162d 58%);
+}
+
+.cinema-art[data-scene="05"] > span:nth-child(1),
+.cinema-art[data-scene="05"] > span:nth-child(2) {
+  inset: 4% -15% 3%;
+  clip-path: polygon(18% 0, 27% 0, 65% 100%, 52% 100%);
+  background: linear-gradient(153deg, #da5b70bc 11%, #f5325817 77%);
+  filter: blur(4px);
+}
+
+.cinema-art[data-scene="05"] > span:nth-child(2) {
+  clip-path: polygon(80% 0, 89% 0, 32% 100%, 11% 100%);
+  background: linear-gradient(202deg, #9c73eaba 17%, #7623fa17 85%);
+}
+
+.cinema-art[data-scene="05"] > span:nth-child(3) {
+  inset: 70% 21% 0;
+  border-top: 2px solid #dc719b9c;
+  background:
+    repeating-linear-gradient(90deg, #e977a648 0 2px, transparent 2px 20px),
+    linear-gradient(175deg, #5b2948, #21192b);
+  box-shadow: 0 -3px 16px #f2567b68;
+  transform: perspective(30rem) rotateX(50deg);
+}
+
+.cinema-art[data-scene="06"] {
+  background:
+    radial-gradient(circle at 54% 44%, #fff6ce 0 4%, #ffe3b8d9 5%, #f7ad9087 13%, transparent 28%),
+    linear-gradient(0deg, #30565f 0 38%, #e8a48e 53%, #4e536f 100%);
+}
+
+.cinema-art[data-scene="06"] > span:nth-child(1) {
+  inset: 22% -1% 35%;
+  background: linear-gradient(169deg, #aa8691, #58607a 81%);
+  clip-path: polygon(0 40%, 14% 55%, 29% 12%, 38% 29%, 50% 72%, 70% 56%, 82% 25%, 92% 49%, 100% 36%, 100% 100%, 0 100%);
+}
+
+.cinema-art[data-scene="06"] > span:nth-child(2) {
+  inset: 41% -1% 32%;
+  background: linear-gradient(152deg, #645f75, #3c5665);
+  clip-path: polygon(0 2%, 17% 38%, 25% 52%, 36% 72%, 53% 81%, 69% 60%, 85% 26%, 100% 18%, 100% 100%, 0 100%);
+}
+
+.cinema-art[data-scene="06"] > span:nth-child(3) {
+  inset: 67% 0 0;
+  background:
+    radial-gradient(ellipse at 52% 5%, #e9be9a73, transparent 63%),
+    repeating-linear-gradient(1deg, #bce0d731 0 1px, transparent 2px 7px),
+    linear-gradient(0deg, #234654, #628086);
+}
+
+.cinema-art[data-scene="07"] {
+  background:
+    radial-gradient(ellipse at 51% 28%, #f2ac7863, transparent 69%),
+    linear-gradient(180deg, #2e2940, #765249 66%, #252335);
+}
+
+.cinema-art[data-scene="07"] > span:nth-child(1) {
+  inset: 9% 29% 17%;
+  background:
+    repeating-linear-gradient(0deg, #f5c99b18 0 2px, transparent 3px 13px),
+    linear-gradient(114deg, #da9966, #9c664e 52%, #683f42);
+  border-radius: 10% 10% 0 0;
+  box-shadow: 0 0 1.5rem #efb87553;
+}
+
+.cinema-art[data-scene="07"] > span:nth-child(1)::before {
+  inset: 36% 20% 0;
+  border-radius: 50% 50% 0 0 / 30% 30% 0 0;
+  background: radial-gradient(ellipse at 50% 89%, #d592683a, transparent 62%), #292334;
+  box-shadow: 0 0 0 3px #f4bf8d75;
+}
+
+.cinema-art[data-scene="07"] > span:nth-child(1)::after {
+  inset: 7% 43% auto;
+  aspect-ratio: 1;
+  border: 2px solid #f1d0a8;
+  background-color: #bf8f76;
+  border-radius: 50%;
+}
+
+.cinema-art[data-scene="07"] > span:nth-child(2) {
+  inset: 35% 60% 17% 0;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 24px, #503134 26px 34px, transparent 35px 54px),
+    linear-gradient(103deg, #583d3e, #ae7358);
+  clip-path: polygon(0 0, 100% 37%, 100% 100%, 0 100%);
+}
+
+.cinema-art[data-scene="07"] > span:nth-child(3) {
+  inset: 74% 0 0;
+  background:
+    repeating-linear-gradient(6deg, #ad7a684f 0 1px, transparent 2px 8px),
+    repeating-linear-gradient(96deg, #1d152858 0 1px, transparent 2px 9px),
+    linear-gradient(171deg, #886159, #292536);
+  transform: perspective(20rem) rotateX(49deg) scale(1.14);
+}
+
+.cinema-art[data-scene="08"] {
+  background:
+    repeating-linear-gradient(176deg, #e8b0800c 0 2px, transparent 3px 6px),
+    radial-gradient(ellipse at 48% 35%, #b27d5e, #5f413a 56%, #231b24);
+}
+
+.cinema-art[data-scene="08"] > span:nth-child(1) {
+  inset: 25% 24% 23%;
+  background:
+    linear-gradient(29deg, transparent 49%, #c0927426 50%, transparent 51%) 0 100% / 50% 100% no-repeat,
+    linear-gradient(-29deg, transparent 49%, #c0927426 50%, transparent 51%) 100% 100% / 50% 100% no-repeat,
+    linear-gradient(148deg, #f0d6b9, #c49071);
+  border: 1px solid #e2bc9c;
+  box-shadow: 0 8px 24px #170d19b0;
+  transform: rotate(-8deg);
+}
+
+.cinema-art[data-scene="08"] > span:nth-child(1)::before {
+  inset: -1% -1% 32%;
+  background: linear-gradient(166deg, #efdbc3, #d5a685);
+  clip-path: polygon(0 0, 100% 0, 53% 100%, 47% 100%);
+}
+
+.cinema-art[data-scene="08"] > span:nth-child(1)::after {
+  inset: 58% 45% auto;
+  aspect-ratio: 1;
+  border-radius: 45%;
+  background: radial-gradient(ellipse at 35% 34%, #c28075, #803e43);
+  box-shadow: 0 1px 4px #85514d, inset 0 0 0 2px #6f3a3c36;
+}
